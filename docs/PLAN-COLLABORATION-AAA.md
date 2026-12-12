@@ -1,6 +1,6 @@
 # PLAN-COLLABORATION-AAA — du poste de chaque contributeur à empire-contre-intox.com
 
-**Date : 12 décembre 2026.** Base : `main` à `4227c37`. Statut : **plan validé ; C0 et C1 faits** (branche `collab/c1-ateliers`).
+**Date : 12 décembre 2026.** Base : `main` à `4227c37`. Statut : **C0, C1, C2, C4, C5, C6, C7 (part de l'agent) et C8 faits ; C3 abandonné ; C9 hors périmètre.**
 
 Empire contre Intox est un projet communautaire. Aujourd'hui, un seul poste (le Mac de Samlepirate) sait
 construire et déployer la production, et une partie du code n'existe que sur ce poste. Ce plan rend le chemin
@@ -256,6 +256,26 @@ exigé.
 **Fin :** `verify-dossier` et la suite de C6 passent **sur un runner `windows-latest`** (job de CI dédié) ;
 Codex, lancé à la racine, cite la charte et propose la skill `nouveau-dossier`.
 
+**✅ Fait le 12/12/2026** (branche `collab/c4-c7-c8`). Écarts au tableau, choisis à l'exécution :
+
+| Prévu | Fait | Pourquoi |
+|---|---|---|
+| `.agents/skills/dossier-to-obsidian/` | non copiée | skill personnelle (coffre Obsidian de Samlepirate), sans usage pour un contributeur |
+| `py.mjs` exige Python ≥ 3.12 | ≥ 3.10 | aucun script n'utilise de syntaxe 3.12 ; un Python 3.10/3.11 de distribution Linux suffit |
+| `encoding="utf-8"` dans chaque `.py` | `PYTHONUTF8=1` + `PYTHONIOENCODING=utf-8` posés par `py.mjs` | même effet sur tous les `open()` et la console, sans toucher à 40 scripts ; tout passe par `npm run` |
+| `generate-og-hero.mjs` : `sips` → `sharp` | capture JPEG 1200×630 directe par Chrome (`clip.scale`) | aucune dépendance native ; même rendu que l'aperçu actuel (vérifié à l'œil, fichier non écrasé) |
+| `launch.json` via `npx serve` | `scripts/serve.mjs` (Node seul) | pas de téléchargement, refuse la remontée `..`, `no-store` |
+
+Ajouts :
+
+- `npm run precheck` (`scripts/precheck.mjs`) : le job `site` de la CI rejoué en local, avec un bilan
+  et le remède de chaque échec ;
+- `npm run placeholders:check` ;
+- l'image provisoire `.claude/skills/nouveau-dossier/assets/image-a-venir.png` ;
+- le job CI `windows` (doctor, precheck rapide, `verify-dossier` sur le Dossier du Son) ;
+- la règle de signature des commits par agent (modèle exact et réglage de réflexion, en
+  `Co-Authored-By:`).
+
 ### C5 — CI : images, branche `deploy`, Pages
 
 | Fichier | Rôle |
@@ -351,6 +371,36 @@ branche `deploy` créée, Pages déployé. Le package GHCR est **public d'emblé
 **Fin :** un push direct sur `main` par un compte Write est refusé ; une PR sans approbation ne peut pas être
 fusionnée ; ta propre PR se fusionne par le bypass.
 
+**Part de l'agent faite le 12/12/2026** : `.github/CODEOWNERS`, gabarit de PR, labels, et deux rulesets
+posés par l'API.
+
+- **`main`** (id 29383939) :
+  - PR obligatoire, 1 approbation, revue du code owner, approbations périmées au push ;
+  - checks `site`, `windows` et `images (…)` ×4, branche à jour ;
+  - ni suppression ni push forcé ;
+  - exception : rôle admin.
+- **`deploy`** (id 29383977) :
+  - mise à jour, suppression et push forcé interdits ;
+  - exceptions : les **clés de déploiement** et le rôle admin.
+
+  Un dépôt personnel ne peut pas mettre l'application GitHub Actions en exception. La release
+  pousse donc avec une clé de déploiement dédiée : clé publique « release.yml — écriture de la
+  branche deploy », clé privée dans le secret `DEPLOY_BRANCH_KEY`, aucune copie locale.
+
+**Vérifié le 12/12/2026**, hors production, sur une branche témoin protégée par une copie de ces règles
+(mise à jour interdite, PR obligatoire, seule exception : les clés de déploiement). Un workflow y a
+poussé deux fois :
+
+- avec le **jeton GitHub Actions**, un acteur *Write* sans exception, donc le cas d'un contributeur :
+  **refusé** (`GH013` : « Cannot update this protected ref », « Changes must be made through a pull
+  request ») ;
+- avec **`DEPLOY_BRANCH_KEY`** : **accepté** (« Bypassed rule violations »), commit présent sur la
+  branche.
+
+Ruleset et branches de test supprimés ensuite. Reste à voir en vrai : la première release après
+fusion (push de `deploy` par la clé), et un contributeur invité. **Reste à Samlepirate :**
+inviter les contributeurs en **Write**, sur le dépôt public et sur `empire-contre-intox-sources`.
+
 ### C8 — Guide d'installation et de contribution
 
 | Fichier | Contenu |
@@ -386,6 +436,19 @@ Contenu du guide Windows :
 
 **Fin :** une personne sous Windows, partie d'une machine vierge et du seul guide, ouvre une PR de test qui
 passe la CI (C5) — c'est le test d'acceptation du plan entier.
+
+**✅ Écrit le 12/12/2026** :
+
+| Fichier | Rôle |
+|---|---|
+| `CONTRIBUTING.md` | le parcours en une page |
+| `docs/GUIDE-DOSSIER.md` | **le guide pas à pas**, du transcript à la mise en ligne ; vérification locale en quatre niveaux (`serve`, `verify`, `precheck`, `build` + `preview`), conflits, images, après la fusion |
+| `docs/INSTALL-WINDOWS.md` | pas à pas Windows |
+| `docs/INSTALL-MAC-LINUX.md` | équivalent court pour macOS et Linux |
+
+La skill `nouveau-dossier` donne la même vérification à l'utilisateur, et publie par PR.
+
+**Reste** le test d'acceptation : une vraie personne, sur une vraie machine Windows.
 
 ### C9 — Plus tard : supprimer les conflits entre dossiers
 

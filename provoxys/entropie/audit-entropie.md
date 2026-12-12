@@ -2,7 +2,7 @@
 
 **Fichier audité :** `provoxys/entropie/index.html` (2259 lignes, ~192 ko)
 **Date de l'audit :** 23 juillet 2026
-**Méthode :** lecture intégrale du fichier (structure, transcription, encadrés, formules, scripts), comptages automatisés, recalcul des valeurs numériques citées, confrontation avec la charte ECI (`AGENT.md`) et le script source (`a_traiter/provox-entropie/`).
+**Méthode :** lecture intégrale du fichier (structure, transcription, encadrés, formules, scripts), comptages automatisés, recalcul des valeurs numériques citées, confrontation avec la charte ECI (`AGENTS.md`) et le script source (`a_traiter/provox-entropie/`).
 
 ---
 

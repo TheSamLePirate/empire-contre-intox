@@ -5,7 +5,7 @@ articles à comité de lecture (DOI) pour les données cliniques, et sur des
 institutions de santé, de droits humains et légales pour le reste (pas de DOI
 pour ces sources). **Chaque DOI ci-dessous a été vérifié par résolution
 Crossref** (`api.crossref.org/works/<doi>` — titre, auteurs, revue, année
-concordants). **Aucun DOI inventé** — voir la règle anti-hallucination d'AGENT.md.
+concordants). **Aucun DOI inventé** — voir la règle anti-hallucination d'AGENTS.md.
 
 ## Articles à comité de lecture (DOI vérifiés Crossref)
 

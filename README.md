@@ -10,6 +10,8 @@ Mini-site HTML qui transforme des **déroulés de live** (transcriptions, script
 
 📡 **Flux RSS :** https://empire-contre-intox.com/rss.xml — généré depuis `index.html`, jamais édité à la main.
 
+🤝 **Contribuer :** lire **[`CONTRIBUTING.md`](CONTRIBUTING.md)** — de l'installation (Windows, macOS, Linux ; Claude Code ou Codex ; **sans Docker**) jusqu'à la mise en ligne par Pull Request. Guides : [`docs/INSTALL-WINDOWS.md`](docs/INSTALL-WINDOWS.md) · [`docs/INSTALL-MAC-LINUX.md`](docs/INSTALL-MAC-LINUX.md).
+
 ## Organisation
 
 Chaque créateur ou équipe a **son propre dossier** à la racine ; `index.html` rassemble une carte par dossier, regroupées en **sept parcours thématiques**. Le **sceau ECI** est partagé : `ymir-lalie/assets/logo-eci.jpg`.
@@ -78,18 +80,18 @@ Le process complet est automatisé par la **skill `/nouveau-dossier`** (`.claude
 2. Identifier titre, ton, chapitres naturels, passages forts, chute.
 3. Créer une page HTML autonome **dans le dossier de son auteur** (en créer un si besoin), CSS + JS intégrés.
 4. Conserver la transcription **complète et mot pour mot** — contrôle obligatoire par `.claude/skills/nouveau-dossier/scripts/check-coverage.py` jusqu'à **0 manquant**. (Sans transcription — cf. Dossier XXVII —, cette étape ne s'applique pas : le dire explicitement.)
-5. Structure : hero, nav sticky, intro, objectifs pédagogiques, chapitres, encadrés ; **toute formule en LaTeX/KaTeX**, écrite, expliquée *et* accompagnée de sa ligne **« Se lit »** — comment elle se prononce en français (voir « Formules » dans `AGENT.md`).
+5. Structure : hero, nav sticky, intro, objectifs pédagogiques, chapitres, encadrés ; **toute formule en LaTeX/KaTeX**, écrite, expliquée *et* accompagnée de sa ligne **« Se lit »** — comment elle se prononce en français (voir « Formules » dans `AGENTS.md`).
 6. Images **obligatoires** : hero (qui sert de vignette d'index) **+ 3 à 5 illustrations de chapitre**, dans `<dossier-auteur>/assets/`.
 7. **Intégration ECI** : retour `../index.html` + footer/bandeau ECI (sceau, devise « Veritas omnia vincit »), cartouche de licence et compteur de visites.
 8. **Créditer** l'auteur (dans la page **et** sur la carte d'index).
 9. **Vérifier & sourcer** chaque information, affirmation et donnée, puis alimenter le **dossier `sources/`** (audit `.md` + références DOI + fiches dans `sources/sources.html`). **Obligatoire** — voir « Vérification & sources ».
 10. Mettre à jour `index.html` : carte dans le bon parcours thématique, `group-count`, numérotation, compteurs du hero et du sec-head, nav de pied.
 11. **Déclarer tous les fichiers dans `config/legacy-public-manifest.json`** — sans quoi ils ne sont pas publiés, et le build Astro échoue si l'image de la carte d'index manque. Vérifier avec `npx tsx scripts/prepare-legacy.ts`.
-12. **Régénérer le flux RSS** : `python3 scripts/generate-rss.py` (relit `index.html` → réécrit `rss.xml`).
+12. **Régénérer le flux RSS** : `npm run rss` (relit `index.html` → réécrit `rss.xml`).
 13. Reprendre tel quel le bloc `<style id="eci-wide-style">` d'un dossier récent, **juste avant `</head>`** : c'est lui qui élargit la page et grossit le texte par paliers, du mobile au 4K.
 14. Vérifier en local **de 360 px à 3840 px** : images chargées, liens corrects, pas de scroll horizontal, rien de coupé, aucune erreur console.
 
-> ℹ️ Les instructions détaillées (charte visuelle « codex impérial », règles de contenu, exactitude scientifique, vérification & sources, licence, déploiement) sont dans **`AGENT.md`** (`CLAUDE.md` est un lien symbolique vers `AGENT.md`).
+> ℹ️ Les instructions détaillées (charte visuelle « codex impérial », règles de contenu, exactitude scientifique, vérification & sources, licence, déploiement) sont dans **`AGENTS.md`**, lu par Codex et par Claude Code (`CLAUDE.md` l'importe : `@AGENTS.md`).
 
 ## Vérification & sources (obligatoire)
 
@@ -110,24 +112,28 @@ Sauf mention contraire, textes, transcriptions, images et médias sont publiés 
 Depuis la racine :
 
 ```bash
-python3 -m http.server 8080
+npm run serve -- 8080
 ```
 
 Puis ouvrir http://127.0.0.1:8080/index.html
 
+Diagnostic du poste (outils manquants et commande d'installation) : `npm run doctor`.
+
 L'aperçu partagé de l'accueil (`assets/og-index.jpg`) est un **rendu du hero**, pas une
-image du dépôt : le régénérer avec `node scripts/generate-og-hero.mjs` dès que ce hero change.
+image du dépôt : le régénérer avec `node scripts/generate-og-hero.mjs` dès que ce hero change
+(Chrome, Chromium ou Edge ; `CHROME_PATH` pour forcer le chemin).
 
 ## Déploiement
 
-- **GitHub Pages** (miroir) : automatique au `push` sur `main`. Vérifier avec
-  `gh api repos/TheSamLePirate/empire-contre-intox/pages/builds/latest --jq .status` → `built`.
-- **Portainer** (domaine principal) : image Nginx statique, stack `empire-contre-intox-site`, port `3004` → `80`.
+**Tout passe par une Pull Request vers `main`, approuvée par Samlepirate.** Personne n'a besoin de Docker.
 
-  ```bash
-  scripts/deploy-portainer.sh --check   # préflight : RSS, XML, docker compose
-  scripts/deploy-portainer.sh           # régénère le RSS, déploie, vérifie les URLs
-  ```
+- **PR** : `.github/workflows/verify.yml` — tests, empreintes, RSS, image provisoire, build Astro, build des
+  quatre images Docker (sans les publier), et un passage sous **Windows**.
+- **Merge sur `main`** : `.github/workflows/release.yml` construit les images (site, calendar, lives, counter),
+  les publie sur GHCR, réécrit la branche **`deploy`** ; Portainer (stack Git `empire-contre-intox-site`) la
+  surveille et redéploie en ~2 min. Le miroir **GitHub Pages** part du même commit.
+- **Version en ligne** : https://empire-contre-intox.com/version.json (`version` = tag des images).
+- `scripts/deploy-portainer.sh` ne sert plus qu'au dépannage (`--force-legacy`). Détails : `AGENTS.md`.
 
 Le site expose aussi un **compteur public de visites par page** (service Bun + SQLite dans `counter/`, proxifié par Nginx sur `/api/`) : nombre total de visites, sans IP, sans cookie, sans identifiant.
 
@@ -143,7 +149,7 @@ Voir **[calendar-service/README.md](calendar-service/README.md)** pour le lancem
 - design conforme à l'identité Empire contre Intox ; sceau ECI présent ;
 - **formules rendues en KaTeX**, expliquées, et chacune dotée de sa ligne **« Se lit »** (autant de `.fb-say` que de `.formula-block`) ; aucune formule en texte brut ;
 - images générées et intégrées ; index à jour ; liens internes OK ;
-- **testé de 360 px à 3840 px** : pas de débordement horizontal, rien de coupé, bloc `<style id="eci-wide-style">` présent (voir « Largeurs d'écran » dans `AGENT.md`) ;
+- **testé de 360 px à 3840 px** : pas de débordement horizontal, rien de coupé, bloc `<style id="eci-wide-style">` présent (voir « Largeurs d'écran » dans `AGENTS.md`) ;
 - objectifs pédagogiques présents ;
 - **contenu scientifique défendable** : datations standard, fourchettes plutôt qu'affirmations absolues ;
 - **toutes les affirmations / données sourcées** dans `sources/` (audit + DOI vérifiés) et visibles dans `sources/sources.html` ;

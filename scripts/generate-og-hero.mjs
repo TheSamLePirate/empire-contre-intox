@@ -7,31 +7,55 @@
 // statique du dépôt ne le représente. On le rend donc dans Chrome headless, au
 // ratio Open Graph 1,91:1, puis on réduit à 1200×630 (supersampling ×2).
 //
-// Dépendances : Google Chrome et `sips` (macOS). À relancer si le hero change.
+// Dépendance : un navigateur Chromium (Chrome, Chromium ou Edge), sous Windows, macOS ou
+// Linux ; `CHROME_PATH` force le chemin. La réduction et l'encodage JPEG se font dans le
+// navigateur lui-même (canvas) : plus besoin de `sips`, propre à macOS. À relancer si le hero
+// change. `--out <fichier>` écrit ailleurs qu'assets/og-index.jpg (pour essayer).
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createReadStream, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const output = path.join(root, "assets/og-index.jpg");
-const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const outArg = process.argv.indexOf("--out");
+const output = outArg > 0 ? path.resolve(process.argv[outArg + 1]) : path.join(root, "assets/og-index.jpg");
+
+function findChrome() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const env = process.env;
+  const candidates = {
+    darwin: ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      "/Applications/Chromium.app/Contents/MacOS/Chromium",
+      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"],
+    win32: [env.PROGRAMFILES, env["PROGRAMFILES(X86)"], env.LOCALAPPDATA].filter(Boolean).flatMap((base) => [
+      path.join(base, "Google", "Chrome", "Application", "chrome.exe"),
+      path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")]),
+  }[process.platform] ?? [];
+  const found = candidates.find(existsSync);
+  if (found) return found;
+  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]) {
+    try { return execFileSync("which", [name], { encoding: "utf8" }).trim(); } catch { /* suivant */ }
+  }
+  return null;
+}
+const chrome = findChrome();
 const port = 8791;
 const debugPort = 9421;
 
 // Le hero mesure 987 px de haut (en-tête comprise) et ne dépend pas de la hauteur
-// de fenêtre : on choisit donc la largeur qui donne exactement le ratio 1,91:1.
+// de fenêtre : on choisit la largeur qui donne exactement le format 1200×630.
 const captureHeight = 987;
-const captureWidth = Math.round(captureHeight * 1.91);
+const captureWidth = 1880;               // 1880×987 = exactement 1200:630 (rapport 1,905)
 const mime = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".svg": "image/svg+xml", ".json": "application/json", ".mp4": "video/mp4" };
 
-if (!existsSync(chrome)) throw new Error(`Google Chrome introuvable : ${chrome}`);
+if (!chrome || !existsSync(chrome)) throw new Error("Chrome, Chromium ou Edge introuvable : installer Chrome, ou indiquer CHROME_PATH");
 
 const server = createServer((req, res) => {
   const relative = decodeURIComponent((req.url ?? "/").split("?")[0]).replace(/^\/+/, "") || "index.html";
@@ -89,21 +113,21 @@ try {
   // Laisser les polices, la mosaïque et l'animation d'entrée se poser.
   await new Promise((resolve) => setTimeout(resolve, 3000));
   await rpc(socket, ++id, "Runtime.evaluate", {
-    expression: "document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')); window.scrollTo(0, 0);",
+    // Le bandeau des lives dépend de l'API (absente en local, changeante en ligne) :
+    // il n'a pas sa place dans un aperçu durable.
+    expression: "document.querySelectorAll('[data-lives=home]').forEach((el) => { el.hidden = true; el.style.display = 'none'; });"
+      + " document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in')); window.scrollTo(0, 0);",
   });
   await new Promise((resolve) => setTimeout(resolve, 900));
-  const shot = await rpc(socket, ++id, "Page.captureScreenshot",
-    { format: "png", clip: { x: 0, y: 0, width: captureWidth, height: captureHeight, scale: 1 } });
-  const raw = path.join(profile, "hero.png");
-  await writeFile(raw, Buffer.from(shot.data, "base64"));
-  socket.close();
-
-  await new Promise((resolve, reject) => {
-    const sips = spawn("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "82", "-z", "630", "1200", raw, "--out", output], { stdio: "ignore" });
-    sips.on("exit", (code) => (code === 0 ? resolve() : reject(new Error("sips a échoué"))));
+  // Capture JPEG directe à 1200×630 : clip.scale réduit le rendu (DPR 2 compris).
+  const shot = await rpc(socket, ++id, "Page.captureScreenshot", {
+    format: "jpeg", quality: 82,
+    clip: { x: 0, y: 0, width: captureWidth, height: captureHeight, scale: 1200 / (captureWidth * 2) },
   });
+  socket.close();
+  await writeFile(output, Buffer.from(shot.data, "base64"));
   const written = await readFile(output);
-  console.log(`assets/og-index.jpg — 1200×630, ${(written.length / 1024).toFixed(0)} ko`);
+  console.log(`${path.relative(root, output)} — 1200×630, ${(written.length / 1024).toFixed(0)} ko`);
 } finally {
   browser.kill();
   server.close();

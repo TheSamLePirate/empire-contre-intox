@@ -25,6 +25,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -475,7 +476,8 @@ rep("PASS" if not must else "FAIL", "manifeste", "la page et tout ce qu'elle ré
 if other:
     rep("WARN", "manifeste", f"{len(other)} fichier(s) du dossier non déclaré(s), donc non publié(s) — voulu ? : " + ", ".join(other[:8]))
 if "--no-build" not in flags:
-    r = run(["npx", "--yes", "tsx", "scripts/prepare-legacy.ts"])
+    # (npx est un .cmd sous Windows : on passe par le chemin que shutil.which a trouvé)
+    r = run([shutil.which("npx") or "npx", "--yes", "tsx", "scripts/prepare-legacy.ts"])
     ok = r.returncode == 0
     prepared = re.search(r'Prepared \d+ allowlisted[^\n]*', r.stdout + r.stderr)
     if ok:
@@ -487,20 +489,20 @@ if "--no-build" not in flags:
         if os.path.exists(outp):
             og = re.search(r'og:image" content="([^"]*)"', read(outp))
             rep("PASS" if og and og.group(1) else "WARN", "manifeste", "og:image câblée : " + (og.group(1) if og else "absente"))
-    subprocess.run(["rm", "-rf", ".legacy-public"])
+    shutil.rmtree(".legacy-public", ignore_errors=True)
 
 # ------------------------------------------------------------------ 9. RSS
 try:
     dom = xml.dom.minidom.parse("rss.xml")
     links = [n.firstChild.data for n in dom.getElementsByTagName("link") if n.parentNode.tagName == "item" and n.firstChild]
     hit = [l for l in links if any(l.endswith("/" + f) for f in page_forms)]
-    rep("PASS" if hit else "FAIL", "rss", f"rss.xml bien formé, {len(links)} items" + (", le dossier y est" if hit else " — le dossier N'Y EST PAS : python3 scripts/generate-rss.py"))
+    rep("PASS" if hit else "FAIL", "rss", f"rss.xml bien formé, {len(links)} items" + (", le dossier y est" if hit else " — le dossier N'Y EST PAS : npm run rss"))
 except Exception as e:
     rep("FAIL", "rss", f"rss.xml mal formé : {e}")
 
 # ----------------------------------------------------------- 10. empreintes
 r = run([sys.executable, "scripts/stamp-assets.py", "--check"])
-rep("PASS" if r.returncode == 0 else "FAIL", "cache", "empreintes ?v= à jour" if r.returncode == 0 else "empreintes périmées → python3 scripts/stamp-assets.py, puis committer les pages avec la ressource")
+rep("PASS" if r.returncode == 0 else "FAIL", "cache", "empreintes ?v= à jour" if r.returncode == 0 else "empreintes périmées → npm run stamp, puis committer les pages avec la ressource")
 
 # -------------------------------------------------------------- 11. sources
 ssrc = read("sources/sources.html")

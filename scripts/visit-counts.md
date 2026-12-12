@@ -45,7 +45,7 @@ Il contient une ligne par page et par photographie :
 Pour utiliser un autre emplacement :
 
 ```bash
-python3 scripts/visit-counts.py --record \
+npm run -s visits -- --record \
   --history-file /chemin/vers/mon-historique.csv
 ```
 
@@ -56,7 +56,7 @@ La variable d’environnement `ECI_VISIT_HISTORY` peut également définir cet e
 Créer ou actualiser la photographie du jour :
 
 ```bash
-python3 scripts/visit-counts.py --record
+npm run -s visits -- --record
 ```
 
 Si le script est exécuté plusieurs fois le même jour, le dernier relevé **remplace** celui de la journée. Il ne crée pas de doublon.
@@ -98,7 +98,7 @@ less /tmp/eci-visit-counts.log
 Afficher les 30 dernières périodes :
 
 ```bash
-python3 scripts/visit-counts.py --daily
+npm run -s visits -- --daily
 ```
 
 Exemple de sortie :
@@ -113,13 +113,13 @@ La date affichée est la **date de fin de la période**. Avec une exécution quo
 Afficher les sept dernières périodes :
 
 ```bash
-python3 scripts/visit-counts.py --daily --days 7
+npm run -s visits -- --daily --days 7
 ```
 
 Afficher tout l’historique :
 
 ```bash
-python3 scripts/visit-counts.py --daily --days 0
+npm run -s visits -- --daily --days 0
 ```
 
 ## Détail par dossier
@@ -127,7 +127,7 @@ python3 scripts/visit-counts.py --daily --days 0
 Afficher les visites quotidiennes pour chaque page :
 
 ```bash
-python3 scripts/visit-counts.py --daily --details
+npm run -s visits -- --daily --details
 ```
 
 Les pages sont triées par nombre de visites décroissant à l’intérieur de chaque période.
@@ -137,19 +137,19 @@ Les pages sont triées par nombre de visites décroissant à l’intérieur de c
 ### CSV agrégé par jour
 
 ```bash
-python3 scripts/visit-counts.py --daily --csv > visites-par-jour.csv
+npm run -s visits -- --daily --csv > visites-par-jour.csv
 ```
 
 ### CSV détaillé par dossier
 
 ```bash
-python3 scripts/visit-counts.py --daily --details --csv > visites-par-dossier.csv
+npm run -s visits -- --daily --details --csv > visites-par-dossier.csv
 ```
 
 ### JSON
 
 ```bash
-python3 scripts/visit-counts.py --daily --json > visites-par-jour.json
+npm run -s visits -- --daily --json > visites-par-jour.json
 ```
 
 Le JSON contient aussi le détail des pages pour chaque période.
@@ -159,17 +159,17 @@ Le JSON contient aussi le détail des pages pour chaque période.
 Sans option d’historisation, le comportement historique du script reste disponible :
 
 ```bash
-python3 scripts/visit-counts.py
+npm run -s visits --
 ```
 
 Options utiles :
 
 ```bash
-python3 scripts/visit-counts.py --sort count
-python3 scripts/visit-counts.py --no-index
-python3 scripts/visit-counts.py --include-agenda
-python3 scripts/visit-counts.py --json
-python3 scripts/visit-counts.py --csv
+npm run -s visits -- --sort count
+npm run -s visits -- --no-index
+npm run -s visits -- --include-agenda
+npm run -s visits -- --json
+npm run -s visits -- --csv
 ```
 
 Le mode `primary`, utilisé par défaut, contient déjà les visites agrégées du domaine principal et du miroir GitHub Pages grâce à la normalisation des chemins par le serveur.

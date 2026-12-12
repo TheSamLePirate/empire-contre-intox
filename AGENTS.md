@@ -44,8 +44,8 @@ Le site est publié sur deux canaux :
 > (flux RSS riche) depuis `index.html` ; à relancer **pour chaque dossier** (voir
 > « Flux RSS »).
 >
-> La présente charte (`AGENT.md`) reste la **référence de fond** ; la skill en est la
-> mise en œuvre opérationnelle. En cas de divergence, suivre `AGENT.md`.
+> La présente charte (`AGENTS.md`) reste la **référence de fond** ; la skill en est la
+> mise en œuvre opérationnelle. En cas de divergence, suivre `AGENTS.md`.
 
 ## Objectif
 
@@ -85,7 +85,9 @@ Chaque créateur ou équipe possède **son propre dossier** à la racine du dép
 
 ```
 index.html                      ← index commun (cartes de tous les dossiers)
-AGENT.md                        ← instructions agent (CLAUDE.md = lien symbolique vers AGENT.md)
+AGENTS.md                       ← instructions agent (Codex, Claude Code via CLAUDE.md = « @AGENTS.md », autres agents)
+CLAUDE.md                       ← vrai fichier d'une ligne utile : « @AGENTS.md » (plus de lien symbolique)
+.agents/skills/                 ← copies des SKILL.md pour Codex, générées par npm run skills:sync
 README.md                       ← même contenu, survol humain
 ymir-lalie/                     ← équipe Lalie & Ymir (style codex ECI)
   rome/                         ← Dossier XXX (codex ECI + pourpre/terre) : index.html, 14 illustrations, 34 portraits, 13 expériences
@@ -227,9 +229,9 @@ Voir `provoxys/Artemis2.html` (classes `.eci-home`, `.eci-collective`, `.eci-btn
 10. **Crédit auteur** dans la page (footer ECI et/ou bandeau crédit après le sommaire) ET sur la carte d'index.
 11. **Vérifier & sourcer** chaque information, affirmation et donnée du dossier, puis **alimenter le dossier `sources/`** (audit `.md` + références DOI + page `sources.html`) — voir « Vérification scientifique & sources ». **OBLIGATOIRE pour tout dossier**, existant ou nouveau.
 12. Mettre à jour `index.html` (carte + compteurs + numérotation — voir « Mise à jour de l'index »).
-13. **Régénérer le flux RSS** : `python3 scripts/generate-rss.py` (relit `index.html` → réécrit `rss.xml`). **OBLIGATOIRE pour tout dossier** ajouté/modifié/réordonné — voir « Flux RSS ».
+13. **Régénérer le flux RSS** : `npm run rss` (relit `index.html` → réécrit `rss.xml`). **OBLIGATOIRE pour tout dossier** ajouté/modifié/réordonné — voir « Flux RSS ».
 13 bis. **Déclarer tous les fichiers du dossier dans `config/legacy-public-manifest.json`** (allowlist du build Astro : page, `assets/*`, avatars, fichiers `sources/`). Un fichier absent n'est **pas publié**, et le build **échoue** si l'image de la carte d'index manque (`Missing social image for dossier`) — c'est aussi elle qui alimente l'`og:image`. Le transcript `.txt` est exclu volontairement. Vérifier avec `npx --yes tsx scripts/prepare-legacy.ts`, puis `rm -rf .legacy-public`. **OBLIGATOIRE pour tout dossier** — détails dans la skill `nouveau-dossier` (« Manifeste public »).
-13 ter. **Poser les empreintes de cache** : `python3 scripts/stamp-assets.py` (réécrit les `?v=<hash>` des scripts et styles référencés par les pages). **OBLIGATOIRE dès qu'un `.js`/`.css` change** (bundle d'atelier, feuille de style, `visit-counter.js`) — voir « Cache navigateur et empreintes ». Pour le Dossier XXVIII, `scripts/build-lumiere-viz.sh` enchaîne build + empreintes.
+13 ter. **Poser les empreintes de cache** : `npm run stamp` (réécrit les `?v=<hash>` des scripts et styles référencés par les pages). **OBLIGATOIRE dès qu'un `.js`/`.css` change** (bundle d'atelier, feuille de style, `visit-counter.js`) — voir « Cache navigateur et empreintes ». Pour le Dossier XXVIII, `scripts/build-lumiere-viz.sh` enchaîne build + empreintes.
 14. Ajouter/maintenir la licence de contenu sur la page : métadonnées `<link rel="license">` + `<meta name="rights">`, cartouche `.eci-license` dans le footer, lien relatif vers `LICENCE-CONTENU.md`.
 15. Vérifier en local : images chargées, liens corrects, pas de scroll horizontal, licence visible, aucune mention technique obsolète du type « Page HTML autonome créée à partir… ».
 
@@ -558,7 +560,7 @@ Le site expose un **flux RSS riche** à `rss.xml` (racine), servi sur
   ou renumérotation d'un dossier), lancer depuis la racine :
 
   ```bash
-  python3 scripts/generate-rss.py   # relit index.html → réécrit rss.xml
+  npm run rss   # relit index.html → réécrit rss.xml
   ```
 
 - Le script produit un `<item>` par carte (dossiers + carte « Calendrier des lives ») :
@@ -569,7 +571,7 @@ Le site expose un **flux RSS riche** à `rss.xml` (racine), servi sur
   badge), `pubDate` (date du 1er commit git du dossier ; repli sinon). Le flux porte aussi
   `<creativeCommons:license>` et un copyright « contenu sous licence CC BY-NC-ND 4.0 ».
   Items **antéchronologiques** (récents en tête).
-- **Vérifier** que `rss.xml` reste bien formé : `python3 -c "import xml.dom.minidom;
+- **Vérifier** que `rss.xml` reste bien formé : `npm run -s py -- -c "import xml.dom.minidom;
   xml.dom.minidom.parse('rss.xml')"`, et qu'il compte le **bon nombre d'items**.
 - À la **publication**, stager `rss.xml` **avec** `index.html` (sinon le flux pointe
   vers un dossier non publié, ou omet le nouveau — cf. piège des références orphelines).
@@ -643,7 +645,7 @@ Le Dossier XXVII sert de gabarit (`samlepirate/ordinateur-1983/simulateur/`) :
   provenance dans l'audit.
 
 Un build **module ES** (cas de Vite) ne se charge pas depuis `file://` : le vérifier
-avec un serveur local (`python3 -m http.server`), pas par double-clic.
+avec un serveur local (`npm run serve`), pas par double-clic.
 
 ## Dossiers pilotés par des données (ex. Horloge de l'Univers)
 
@@ -697,14 +699,55 @@ Page codex ECI qui rassemble les sources de **tous** les dossiers, avec **barre 
 - Les titres de chapitres peuvent être éditorialisés, le contenu original reste présent.
 - Éviter les blocs trop longs sans respiration visuelle.
 
-## Publication GitHub Pages (miroir, via `gh`)
+## Publication — par Pull Request
 
-- Dépôt : `TheSamLePirate/empire-contre-intox` — Pages servies depuis `main` / racine.
-- **Commit / push uniquement quand l'utilisateur le demande.** Messages en français ; terminer chaque message de commit par :
-  `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`
-- Après push, Pages reconstruit (~1 min). Vérifier :
-  - `gh api repos/TheSamLePirate/empire-contre-intox/pages/builds/latest --jq .status` → `built` ;
-  - `curl -s -o /dev/null -w "%{http_code}"` sur les URLs touchées → `200`.
+Guide humain complet : **`docs/GUIDE-DOSSIER.md`** (du transcript à la mise en ligne) ;
+installation : `docs/INSTALL-WINDOWS.md`, `docs/INSTALL-MAC-LINUX.md` ; résumé : `CONTRIBUTING.md`.
+
+- **`main` est protégée** : tout passe par une **branche** (`dossier/<slug>`,
+  `correction/<sujet>`) et une **Pull Request**. Samlepirate la relit et la fusionne. La fusion
+  met en ligne le domaine principal **et** le miroir GitHub Pages, sans autre action (voir
+  « Déploiement Portainer »).
+- **Commit / push uniquement quand l'utilisateur le demande.** Messages en français.
+- **Signature de l'agent — co-auteur du commit.** Chaque agent (LLM) termine **chaque message de
+  commit** qu'il écrit par un trailer à **son propre nom**, avec :
+  - son **modèle exact** ;
+  - son **réglage de réflexion** (thinking / reasoning, avec le niveau d'effort s'il le connaît).
+
+  Exemples, la forme étant `Co-Authored-By: <modèle exact> (<réflexion>) <adresse>` :
+
+  ```
+  Co-Authored-By: Claude Opus 5.5 (thinking, effort high) <noreply@anthropic.com>
+  Co-Authored-By: Claude Fable 5.2 (thinking, effort medium) <noreply@anthropic.com>
+  Co-Authored-By: <modèle Codex affiché par /status> (reasoning high) <noreply@openai.com>
+  ```
+
+  - **L'auteur du commit reste l'humain** (son `git config user.name`).
+  - **Jamais un nom recopié** d'un ancien commit ou d'un exemple : le modèle qui a réellement
+    travaillé. Plusieurs agents sur un même commit → un trailer chacun. Niveau d'effort
+    inconnu → `(thinking)` seul, sans inventer.
+  - C'est une signature **de commit**, pas un crédit de dossier : les crédits de la page et de
+    la carte d'index ne nomment que les auteurs humains (« Crédits auteurs »).
+- **Avant la PR**, tous deux à zéro échec :
+  - `npm run verify -- <page> <transcripts…>` ;
+  - **`npm run precheck`** — le job `site` de la CI rejoué en local : skill Codex, empreintes,
+    images provisoires, RSS, tests, build ; `-- --rapide` saute tests et build.
+- **Ouvrir la PR** : `gh pr create --fill --label nouveau-dossier`. Ajouter le label
+  `images-a-generer` si des images provisoires restent. Remplir la liste de contrôle du gabarit.
+- **La CI de la PR** (`.github/workflows/verify.yml`) :
+  - `site` rejoue `npm run precheck` ;
+  - `windows` rejoue `npm run precheck -- --rapide` et `doctor` sous Windows ;
+  - `images (…)` construit les 4 images sans les publier.
+
+  Tous ces jobs sont exigés par la protection de `main`.
+- **Vérifier le site sur son ordinateur** :
+  - `npm run serve` → http://127.0.0.1:8765/ (fichiers du dépôt) ;
+  - `npm run build && npm run preview` → http://localhost:4321/ (le `dist/` exact qui part en
+    production).
+- **Après la fusion**, vérifier :
+  - `https://empire-contre-intox.com/version.json` → `sha` = commit de fusion ;
+  - `curl -s -o /dev/null -w "%{http_code}"` sur les URLs touchées → `200` ;
+  - Pages : `gh api repos/TheSamLePirate/empire-contre-intox/pages/builds/latest --jq .status` → `built`.
 - `.gitignore` en place : `.DS_Store`, fichiers verrou office (`.~lock.*#`), `a_traiter/` (sources de travail privées). Ne jamais committer ce genre de fichiers.
 - **`a_traiter/` est un dépôt Git à part, privé** : `TheSamLePirate/empire-contre-intox-sources`,
   partagé avec les contributeurs. Il contient les transcripts, journaux, briefs d'images et
@@ -733,7 +776,11 @@ En plus de GitHub Pages, le site peut être servi comme site statique Docker/Ngi
 lance `.github/workflows/release.yml` : les quatre images (site, calendar, lives, counter) sont
 construites et publiées sur GHCR (`ghcr.io/thesamlepirate/empire-contre-intox:<service>-<sha7>-<run>.<attempt>`),
 puis `compose.yml` est réécrit sur la branche **`deploy`** (gabarit `deploy/compose.yml`) — Portainer
-surveille cette branche et recrée la stack. Le miroir Pages part du même commit. Aucun contributeur
+surveille cette branche et recrée la stack.
+`deploy` est **verrouillée** par un ruleset : seule la clé de déploiement de la release
+(secret `DEPLOY_BRANCH_KEY`) et l'admin peuvent y écrire. Sans ce verrou, un contributeur
+*Write* pourrait pointer la production vers n'importe quelle image. `main` exige une PR
+approuvée par le code owner, et les checks de `verify.yml` au vert. Le miroir Pages part du même commit. Aucun contributeur
 n'a besoin de Docker. Les PR passent par `.github/workflows/verify.yml` (tests, build, images sans push).
 La stack Portainer est une **stack Git** (dépôt public, `refs/heads/deploy`, `compose.yml`,
 vérification toutes les 2 min) ; ses secrets sont des variables de la stack. La version servie
@@ -842,9 +889,9 @@ Avant de terminer :
 - vérifier images chargées, liens (nav, retour accueil, compagnons externes), pas de scroll horizontal ;
 - vérifier numérotation et compteurs cohérents (index ↔ eyebrows des pages) ;
 - **vérifier que chaque affirmation et donnée du dossier est sourcée** dans `sources/` (audit `.md` + références DOI) **et surfacée** dans `sources/sources.html` (fiche + référence) ;
-- **empreintes de cache à jour** : `python3 scripts/stamp-assets.py --check` doit sortir en 0 (sinon restamper et committer les pages avec la ressource) ;
-- **régénérer `rss.xml`** (`python3 scripts/generate-rss.py`) et vérifier qu'il est bien formé + qu'il contient le nouveau dossier (voir « Flux RSS ») ;
-- si publication demandée : confirmer build Pages `built` + `200` sur les URLs, puis redéployer Portainer si le domaine principal doit refléter la modification ;
+- **empreintes de cache à jour** : `npm run stamp:check` doit sortir en 0 (sinon restamper et committer les pages avec la ressource) ;
+- **régénérer `rss.xml`** (`npm run rss`) et vérifier qu'il est bien formé + qu'il contient le nouveau dossier (voir « Flux RSS ») ;
+- **`npm run precheck` vert** (= la CI de la PR) ; si publication demandée : PR ouverte, puis après la fusion `version.json` à jour et `200` sur les URLs touchées (le déploiement est automatique) ;
 - vérifier que les pages touchées contiennent la licence (`.eci-license`, métadonnées de licence, lien local `LICENCE-CONTENU.md`) ;
 - vérifier qu'aucun footer ne contient encore « Page HTML autonome créée à partir… » ;
 - vérifier le comportement **de 360 px à 3840 px** (voir « Largeurs d'écran ») : pas de
@@ -858,7 +905,7 @@ Avant de terminer :
   « Formules survolables ») ;
 - si le hero de l'accueil a changé, **régénérer `assets/og-index.jpg`**
   (`node scripts/generate-og-hero.mjs`) ;
-- lancer `python3 .claude/skills/nouveau-dossier/scripts/verify-dossier.py <page> <transcripts…>`
+- lancer `npm run verify -- <page> <transcripts…>`
   jusqu'à **0 FAIL** : il enchaîne tous les contrôles ci-dessus qui se font hors
   navigateur, et sort un rapport unique ;
 - **récapitulatif final à format fixe** (voir la skill) : résultat en une phrase,
