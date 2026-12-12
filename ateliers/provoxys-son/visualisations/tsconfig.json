@@ -1,0 +1,39 @@
+{
+ "compilerOptions": {
+  "target": "es2022",
+  "lib": [
+   "es2022",
+   "dom",
+   "dom.iterable"
+  ],
+  "jsx": "react-jsx",
+  "module": "esnext",
+  "moduleResolution": "bundler",
+  "strict": true,
+  "noEmit": true,
+  "skipLibCheck": true,
+  "noUncheckedIndexedAccess": true,
+  "typeRoots": [
+   "../../../node_modules/@types"
+  ],
+  "paths": {
+   "react": [
+    "../../../node_modules/@types/react/index.d.ts"
+   ],
+   "react/*": [
+    "../../../node_modules/@types/react/*"
+   ],
+   "react-dom/*": [
+    "../../../node_modules/@types/react-dom/*"
+   ]
+  }
+ },
+ "include": [
+  "mount.tsx",
+  "registry.gen.tsx",
+  "shared/**/*.ts",
+  "shared/**/*.tsx",
+  "components/**/*.tsx",
+  "workers/**/*.ts"
+ ]
+}

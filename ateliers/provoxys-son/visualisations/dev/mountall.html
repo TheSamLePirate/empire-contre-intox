@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="/provoxys/son/assets/son-viz.css"><style>body{background:#050811;margin:0}#h{width:900px}</style></head><body><div id="h"></div>
+<script src="/provoxys/son/assets/son-viz.js"></script>
+<script>
+window.__T={bad:[],n:0,errs:[]};
+addEventListener('error',e=>window.__T.errs.push(e.message));
+const origErr=console.error; console.error=(...a)=>{window.__T.errs.push(a.join(' ').slice(0,200)); origErr(...a)};
+window.__run=async(only)=>{ const ids=SonViz.ids().filter(i=>!only||i.startsWith(only)); const host=document.getElementById('h');
+ for(const id of ids){ const el=document.createElement('div'); host.appendChild(el); let ok=false;
+  try{ ok=SonViz.mount(el,id);}catch(e){window.__T.bad.push(id+' throw '+e.message);el.remove();continue}
+  await new Promise(r=>setTimeout(r,120));
+  if(!ok) window.__T.bad.push(id+' non monté'); else if(!el.querySelector('.sv')) window.__T.bad.push(id+' vide'); else if(/introuvable|Erreur de tracé/.test(el.textContent)) window.__T.bad.push(id+' erreur');
+  SonViz.unmount(el); el.remove(); window.__T.n++; }
+ return JSON.stringify({n:window.__T.n,total:ids.length,bad:window.__T.bad,errs:window.__T.errs.slice(0,8)}); };
+</script></body></html>

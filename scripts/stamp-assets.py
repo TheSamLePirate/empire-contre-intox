@@ -14,7 +14,7 @@ Usage :
   python3 scripts/stamp-assets.py provoxys/lumiere   # limite à un dossier
 
 Périmètre : fichiers HTML suivis par git (ou nouveaux, non ignorés), hors
-`a_traiter/`, `node_modules/`, `dist/`, `.legacy-public/`. Les URL absolues
+`a_traiter/`, `ateliers/`, `node_modules/`, `dist/`, `.legacy-public/`. Les URL absolues
 (http://, https://, //, data:) et les cibles introuvables sont laissées telles
 quelles.
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDED_PREFIXES = ("a_traiter/", "node_modules/", "dist/", ".legacy-public/", ".astro/")
+EXCLUDED_PREFIXES = ("a_traiter/", "ateliers/", "node_modules/", "dist/", ".legacy-public/", ".astro/")
 STAMPABLE = (".js", ".mjs", ".css")
 HASH_LEN = 12
 

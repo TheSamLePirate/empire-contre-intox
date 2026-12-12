@@ -1,0 +1,10 @@
+# Sorties de développement des ateliers : régénérables, jamais publiées.
+# (les bundles de production vivent à côté des pages, ex. provoxys/son/assets/son-viz.js)
+*/visualisations/dev/shots/
+*/visualisations/dev/sons
+*/visualisations/dev/**/son-viz*.js
+*/visualisations/dev/**/son-viz*.css
+*/visualisations/dev/_entry-*.tsx
+*/visualisations/.tmp-*
+node_modules/
+__pycache__/

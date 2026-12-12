@@ -4,7 +4,7 @@
 #
 #   1. registre des ateliers   gen-registry.py → registry.gen.tsx
 #   2. typage strict           tsc (0 erreur exigée)
-#   3. bundle des ateliers     a_traiter/provoxys-son/visualisations/mount.tsx → provoxys/son/assets/son-viz.js
+#   3. bundle des ateliers     ateliers/provoxys-son/visualisations/mount.tsx → provoxys/son/assets/son-viz.js
 #   4. feuille de style        styles.css → provoxys/son/assets/son-viz.css
 #   5. empreintes ?v= des pages HTML du dossier (scripts/stamp-assets.py)
 #
@@ -16,9 +16,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SRC=a_traiter/provoxys-son/visualisations
+SRC=ateliers/provoxys-son/visualisations
 OUT=provoxys/son/assets
-[[ -f "$SRC/mount.tsx" ]] || { echo "Sources introuvables : $SRC (dossier de travail privé)" >&2; exit 1; }
+[[ -f "$SRC/mount.tsx" ]] || { echo "Sources introuvables : $SRC (sources publiques des ateliers, voir ateliers/)" >&2; exit 1; }
 
 hash12() { shasum -a 256 "$1" | cut -c1-12; }
 
