@@ -34,6 +34,7 @@ jobs:
       calendar: ${{ steps.tags.outputs.calendar }}
       lives: ${{ steps.tags.outputs.lives }}
       counter: ${{ steps.tags.outputs.counter }}
+      version: ${{ steps.tags.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +49,8 @@ jobs:
         run: |
           set -euo pipefail
           suffix="${GITHUB_SHA:0:7}-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          echo "version=${suffix}" >> "$GITHUB_OUTPUT"
+          echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           for service in site calendar lives counter; do
             echo "${service}=${IMAGE}:${service}-${suffix}" >> "$GITHUB_OUTPUT"
           done
@@ -63,7 +66,12 @@ jobs:
           context: .
           file: Dockerfile
           platforms: linux/amd64
-          build-args: BUILD_SHA=${{ github.sha }}
+          build-args: |
+            BUILD_VERSION=${{ steps.tags.outputs.version }}
+            BUILD_SHA=${{ github.sha }}
+            BUILD_RUN=${{ github.run_number }}.${{ github.run_attempt }}
+            BUILD_DATE=${{ steps.tags.outputs.built }}
+            BUILD_URL=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           tags: ${{ steps.tags.outputs.site }}
           push: true
@@ -194,22 +202,26 @@ jobs:
   # stack has been switched to Git (lot C6): repository variable PORTAINER_GITOPS = true.
   # A failure turns this run red; the merge itself is already done.
   smoke:
-    needs: deploy-branch
+    needs: [images, deploy-branch]
     if: vars.PORTAINER_GITOPS == 'true'
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Wait for empire-contre-intox.com to serve this commit
+      - name: Wait for empire-contre-intox.com to serve this version
+        env:
+          WANT: ${{ needs.images.outputs.version }}
         run: |
           set -euo pipefail
+          # (the version, not the commit: a re-run rebuilds the same commit, which production may already serve)
           for i in $(seq 1 40); do
-            served=$(curl -fsS "https://empire-contre-intox.com/version.json?t=$(date +%s)" 2>/dev/null | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p' || true)
-            if [ "$served" = "$GITHUB_SHA" ]; then
-              echo "Production serves ${GITHUB_SHA:0:7} (after ~$((i * 30)) s)"
+            served=$(curl -fsS "https://empire-contre-intox.com/version.json?t=$(date +%s)" 2>/dev/null | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+            if [ "$served" = "$WANT" ]; then
+              echo "Production serves version ${WANT} (after ~$((i * 30)) s)"
+              echo "Production : version \`${WANT}\` servie après ~$((i * 30)) s" >> "$GITHUB_STEP_SUMMARY"
               break
             fi
             if [ "$i" = 40 ]; then
-              echo "::error::Production still serves '${served:-nothing}' after 20 min"
+              echo "::error::Production still serves '${served:-nothing}' after 20 min (expected ${WANT})"
               exit 1
             fi
             sleep 30

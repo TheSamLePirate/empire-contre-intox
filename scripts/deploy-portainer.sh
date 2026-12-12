@@ -6,6 +6,7 @@ DOMAIN="https://empire-contre-intox.com"
 MANAGER_DIR="../devServerTest"
 TIMEOUT_SECONDS=180
 CHECK_ONLY=0
+FORCE_LEGACY=0
 GENERATE_RSS=1
 HTTP_CHECKS=1
 
@@ -15,6 +16,12 @@ Usage: scripts/deploy-portainer.sh [options]
 
 Déploie le site statique Empire contre Intox sur Portainer via ../devServerTest.
 
+DÉPANNAGE SEULEMENT. Depuis le 12/12/2026, la production se déploie par la CI :
+un merge sur main publie les images sur GHCR et réécrit la branche `deploy`, que la
+stack Git « empire-contre-intox-site » suit (docs/PLAN-COLLABORATION-AAA.md, C5-C6).
+Ce script remplacerait cette stack Git par une stack construite sur ce poste : il refuse
+de déployer sans --force-legacy (--check reste libre).
+
 Options:
   --check                 Valide seulement (RSS, compose, prérequis), sans déployer.
   --stack <name>          Nom de stack Portainer (défaut: empire-contre-intox-site).
@@ -23,6 +30,7 @@ Options:
   --timeout <seconds>     Temps max d'attente du healthcheck (défaut: 180).
   --no-rss                Ne régénère pas rss.xml avant déploiement.
   --no-http-check         Ne fait pas les vérifications HTTP finales.
+  --force-legacy          Déploie quand même depuis ce poste (dépannage : la CI est en panne).
   -h, --help              Affiche cette aide.
 
 Exemples:
@@ -53,10 +61,17 @@ while [[ $# -gt 0 ]]; do
     --timeout) TIMEOUT_SECONDS="${2:?--timeout nécessite une valeur}"; shift 2 ;;
     --no-rss) GENERATE_RSS=0; shift ;;
     --no-http-check) HTTP_CHECKS=0; shift ;;
+    --force-legacy) FORCE_LEGACY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) err "Option inconnue: $1"; usage; exit 1 ;;
   esac
 done
+
+if [[ "$CHECK_ONLY" -eq 0 && "$FORCE_LEGACY" -eq 0 ]]; then
+  err "La production se déploie par la CI (merge sur main → GHCR → branche deploy → Portainer)."
+  err "Ce script remplacerait la stack Git par une stack locale. Dépannage : --force-legacy."
+  exit 1
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"

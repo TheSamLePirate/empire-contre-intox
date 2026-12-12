@@ -280,7 +280,8 @@ Points de détail :
 **Fin :** un merge de test produit 4 images sur GHCR, un commit sur `deploy`, Pages à jour, et (après C6)
 `https://empire-contre-intox.com/version.json` = le SHA du merge en moins de 10 minutes.
 
-**🔧 Écrit le 12/12/2026** (branche `collab/c5-ci`) — en attente du merge pour le premier vrai passage.
+**✅ Fait le 12/12/2026** (PR #7, puis #8 et `collab/c6-bilan`). Premier passage `7af73a4-1.1` : 4 images,
+branche `deploy` créée, Pages déployé. Le package GHCR est **public d'emblée** (pull anonyme vérifié).
 
 - `release.yml` : jobs `images` → `deploy-branch` → `smoke`, et `pages-build` → `pages-deploy` en parallèle.
   Un seul package GHCR, `ghcr.io/thesamlepirate/empire-contre-intox`, tags `<service>-<sha7>-<run>.<attempt>`.
@@ -313,6 +314,27 @@ Points de détail :
    → 200 ; compteur de visites et calendrier **conservés** (comparer avec avant).
 
 **Fin :** un second merge de test se déploie seul, sans aucune action humaine après l'approbation.
+
+**✅ Fait le 12/12/2026, par l'API** (à la demande de Samlepirate).
+
+- **Blocage rencontré** : ni Stop ni Remove dans l'interface (« Missing mandatory value … LIVES_INTERNAL_TOKEN »).
+  Portainer 2.9.3 lance `docker-compose down` **sans les variables de la stack** : toute interpolation
+  `${VAR:?…}` rend la stack inarrêtable. Correctif : `${VAR:-}` dans `deploy/compose.yml` et
+  `docker-compose.yml` (PR #8), et la stack 114 corrigée sur place (même compose, mêmes variables, aucun
+  conteneur recréé) avant suppression. Un secret manquant reste visible : `lives` refuse de démarrer.
+- **Bascule** (21 h 32 → 21 h 34, ~1 min 30 de coupure) : nouvelle sauvegarde des volumes
+  (`eci-backups/2026-12-12/avant-bascule/`), secrets relus dans la stack 114 et recopiés sans affichage,
+  suppression de la stack 114 (volumes conservés : `empire-contre-intox-site_{counter,calendar,lives}-data`),
+  création de la **stack Git n° 121** : dépôt public, `refs/heads/deploy`, `compose.yml`, polling **2 min**.
+  Le script prévoyait un repli (recréation de l'ancienne stack) en cas d'échec ; il n'a pas servi.
+- **Contrôles** : 4 conteneurs `healthy` sur les images GHCR `*-5643d03-2.1` ; compteur de l'accueil
+  **1 710** (identique) ; calendrier servi depuis son volume (« Prochainement » révision 4) ; lives avec
+  session TikTok et Discord configurés ; 9 URL testées → 200.
+- Variable de dépôt **`PORTAINER_GITOPS=true`** posée.
+- **Faiblesse corrigée** : `smoke` comparait le seul commit ; une relance manuelle (même commit) passait
+  au vert avant que Portainer ait repris les nouvelles images. `/version.json` sert désormais
+  `{"version","sha","run","built","url"}`, et `smoke` attend la **version** (`<sha7>-<run>.<attempt>`).
+- `scripts/deploy-portainer.sh` refuse de déployer sans `--force-legacy` : il remplacerait la stack Git.
 
 ### C7 — Protection de `main` et accès
 
