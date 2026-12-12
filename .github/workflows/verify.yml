@@ -1,0 +1,79 @@
+name: Verify — pull request
+
+# Every pull request towards main, before Samlepirate approves it
+# (docs/PLAN-COLLABORATION-AAA.md, lot C5). No write token: branch code never publishes.
+#   - site: dependencies, tests, cache fingerprints, public manifest, Astro build;
+#   - images: the four production images are BUILT (never pushed), so a merge cannot
+#     break the release.
+# Not yet required: `npm run check` (astro check reports 102 pre-existing TypeScript errors
+# in src/lib/mirage-*.ts and scripts/build-lives.ts — to fix before requiring it).
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      # (3 heavy numeric tests — Maxwell billiard, mirage optics and worker — take ~5 s on a
+      #  fast Mac and exceed vitest's 5 s default on a loaded machine or a CI runner)
+      - name: Tests (vitest)
+        run: npx vitest run --testTimeout=60000
+      - name: Cache fingerprints are up to date
+        run: python3 scripts/stamp-assets.py --check
+      - name: RSS feed is well formed
+        run: python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('rss.xml')"
+      - name: Astro build (public manifest, legacy pages, dist validation)
+        run: npm run build
+
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { service: site, context: ., file: Dockerfile }
+          - { service: calendar, context: ., file: calendar-service/Dockerfile }
+          - { service: lives, context: ., file: lives-service/Dockerfile }
+          - { service: counter, context: counter, file: counter/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: TheSamLePirate/empire-calendrier
+          path: empire-calendrier
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.service }} (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=${{ matrix.service }}

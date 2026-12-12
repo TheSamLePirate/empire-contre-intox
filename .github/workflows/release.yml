@@ -1,0 +1,221 @@
+name: Release — images, deploy branch, Pages
+
+# A merge on main publishes the site on both channels from the SAME commit
+# (docs/PLAN-COLLABORATION-AAA.md, lot C5):
+#   1. the four production images are built and pushed to GHCR under immutable tags;
+#   2. compose.yml on the `deploy` branch is rewritten to name them — Portainer polls that
+#      branch and recreates the stack « empire-contre-intox-site » (empire-contre-intox.com);
+#   3. the GitHub Pages mirror is built and deployed;
+#   4. a smoke check waits for the production site to serve this commit's /version.json.
+# Nobody builds an image by hand: no contributor needs Docker.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each job asks for what it needs; nothing else gets a write token.
+permissions: {}
+
+env:
+  IMAGE: ghcr.io/thesamlepirate/empire-contre-intox
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: release-images
+      cancel-in-progress: false
+    outputs:
+      site: ${{ steps.tags.outputs.site }}
+      calendar: ${{ steps.tags.outputs.calendar }}
+      lives: ${{ steps.tags.outputs.lives }}
+      counter: ${{ steps.tags.outputs.counter }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Independent public repository, copied into the site and calendar images.
+      - uses: actions/checkout@v4
+        with:
+          repository: TheSamLePirate/empire-calendrier
+          path: empire-calendrier
+          persist-credentials: false
+      - id: tags
+        run: |
+          set -euo pipefail
+          suffix="${GITHUB_SHA:0:7}-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          for service in site calendar lives counter; do
+            echo "${service}=${IMAGE}:${service}-${suffix}" >> "$GITHUB_OUTPUT"
+          done
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Site (Astro + Nginx)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          build-args: BUILD_SHA=${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: ${{ steps.tags.outputs.site }}
+          push: true
+          cache-from: type=gha,scope=site
+          cache-to: type=gha,mode=max,scope=site
+      - name: Calendar service
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: calendar-service/Dockerfile
+          platforms: linux/amd64
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: ${{ steps.tags.outputs.calendar }}
+          push: true
+          cache-from: type=gha,scope=calendar
+          cache-to: type=gha,mode=max,scope=calendar
+      - name: Lives service
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: lives-service/Dockerfile
+          platforms: linux/amd64
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: ${{ steps.tags.outputs.lives }}
+          push: true
+          cache-from: type=gha,scope=lives
+          cache-to: type=gha,mode=max,scope=lives
+      - name: Visit counter
+        uses: docker/build-push-action@v6
+        with:
+          context: counter
+          file: counter/Dockerfile
+          platforms: linux/amd64
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: ${{ steps.tags.outputs.counter }}
+          push: true
+          cache-from: type=gha,scope=counter
+          cache-to: type=gha,mode=max,scope=counter
+
+  # The images exist before `deploy` names them: Portainer never pulls a missing tag.
+  deploy-branch:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy-branch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Point the deploy branch at the new images
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ needs.images.outputs.site }}
+          CALENDAR: ${{ needs.images.outputs.calendar }}
+          LIVES: ${{ needs.images.outputs.lives }}
+          COUNTER: ${{ needs.images.outputs.counter }}
+        run: |
+          set -euo pipefail
+          sh deploy/render-compose.sh "$SITE" "$CALENDAR" "$LIVES" "$COUNTER" > "$RUNNER_TEMP/compose.yml"
+          git init -q "$RUNNER_TEMP/deploy"
+          cd "$RUNNER_TEMP/deploy"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # (first run: the branch does not exist yet — it starts as an orphan holding compose.yml alone)
+          if git fetch -q --depth=1 origin deploy 2>/dev/null; then
+            git checkout -q -b deploy FETCH_HEAD
+          else
+            git checkout -q --orphan deploy
+          fi
+          cp "$RUNNER_TEMP/compose.yml" compose.yml
+          cat > README.md <<'EOF'
+          # Branche `deploy` — écrite par la CI, jamais à la main
+
+          `compose.yml` nomme les images de production publiées par `.github/workflows/release.yml`.
+          Portainer (stack « empire-contre-intox-site ») surveille cette branche et recrée la stack à
+          chaque commit. Gabarit : `deploy/compose.yml` sur `main`.
+          EOF
+          git add compose.yml README.md
+          if git diff --cached --quiet; then
+            echo "deploy: nothing to change" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "deploy: ${GITHUB_SHA:0:7} (run ${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT})"
+          git push -q origin deploy
+          {
+            echo "### Images publiées"
+            echo "- \`$SITE\`"
+            echo "- \`$CALENDAR\`"
+            echo "- \`$LIVES\`"
+            echo "- \`$COUNTER\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  pages-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install, validate, build, and upload the site
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+        env:
+          SITE_BASE: /empire-contre-intox
+
+  pages-deploy:
+    needs: pages-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Production follows `deploy` through Portainer's polling (about 2 min). Enabled once the
+  # stack has been switched to Git (lot C6): repository variable PORTAINER_GITOPS = true.
+  # A failure turns this run red; the merge itself is already done.
+  smoke:
+    needs: deploy-branch
+    if: vars.PORTAINER_GITOPS == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Wait for empire-contre-intox.com to serve this commit
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            served=$(curl -fsS "https://empire-contre-intox.com/version.json?t=$(date +%s)" 2>/dev/null | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p' || true)
+            if [ "$served" = "$GITHUB_SHA" ]; then
+              echo "Production serves ${GITHUB_SHA:0:7} (after ~$((i * 30)) s)"
+              break
+            fi
+            if [ "$i" = 40 ]; then
+              echo "::error::Production still serves '${served:-nothing}' after 20 min"
+              exit 1
+            fi
+            sleep 30
+          done
+          for path in / /rss.xml /LICENCE-CONTENU.md "/api/count?path=/"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://empire-contre-intox.com${path}")
+            echo "${code} ${path}"
+            [ "$code" = 200 ] || { echo "::error::${path} answered ${code}"; exit 1; }
+          done

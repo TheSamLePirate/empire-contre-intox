@@ -38,6 +38,11 @@ COPY --from=build /app/empire-calendrier/admin/index.html \
      /app/empire-calendrier/admin/upcoming-admin.js \
      /usr/share/nginx/html/empire-calendrier/admin/
 
+# Version served to the deployment smoke check (.github/workflows/release.yml):
+# the CI passes the commit it built; a local build says "local".
+ARG BUILD_SHA=local
+RUN printf '{"sha":"%s"}\n' "$BUILD_SHA" > /usr/share/nginx/html/version.json
+
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
