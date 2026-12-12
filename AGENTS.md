@@ -776,7 +776,11 @@ En plus de GitHub Pages, le site peut être servi comme site statique Docker/Ngi
 lance `.github/workflows/release.yml` : les quatre images (site, calendar, lives, counter) sont
 construites et publiées sur GHCR (`ghcr.io/thesamlepirate/empire-contre-intox:<service>-<sha7>-<run>.<attempt>`),
 puis `compose.yml` est réécrit sur la branche **`deploy`** (gabarit `deploy/compose.yml`) — Portainer
-surveille cette branche et recrée la stack. Le miroir Pages part du même commit. Aucun contributeur
+surveille cette branche et recrée la stack.
+`deploy` est **verrouillée** par un ruleset : seule la clé de déploiement de la release
+(secret `DEPLOY_BRANCH_KEY`) et l'admin peuvent y écrire. Sans ce verrou, un contributeur
+*Write* pourrait pointer la production vers n'importe quelle image. `main` exige une PR
+approuvée par le code owner, et les checks de `verify.yml` au vert. Le miroir Pages part du même commit. Aucun contributeur
 n'a besoin de Docker. Les PR passent par `.github/workflows/verify.yml` (tests, build, images sans push).
 La stack Portainer est une **stack Git** (dépôt public, `refs/heads/deploy`, `compose.yml`,
 vérification toutes les 2 min) ; ses secrets sont des variables de la stack. La version servie

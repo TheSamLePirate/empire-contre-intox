@@ -371,8 +371,21 @@ branche `deploy` créée, Pages déployé. Le package GHCR est **public d'emblé
 **Fin :** un push direct sur `main` par un compte Write est refusé ; une PR sans approbation ne peut pas être
 fusionnée ; ta propre PR se fusionne par le bypass.
 
-**Part de l'agent faite le 12/12/2026** : `.github/CODEOWNERS`, gabarit de PR, labels, rulesets `main`
-et `deploy` posés par l'API (voir le bilan de la PR `collab/c4-c7-c8`). **Reste à Samlepirate :**
+**Part de l'agent faite le 12/12/2026** : `.github/CODEOWNERS`, gabarit de PR, labels, et deux rulesets
+posés par l'API.
+
+- **`main`** (id 29383939) :
+  - PR obligatoire, 1 approbation, revue du code owner, approbations périmées au push ;
+  - checks `site`, `windows` et `images (…)` ×4, branche à jour ;
+  - ni suppression ni push forcé ;
+  - exception : rôle admin.
+- **`deploy`** (id 29383977) :
+  - mise à jour, suppression et push forcé interdits ;
+  - exceptions : les **clés de déploiement** et le rôle admin.
+
+  Un dépôt personnel ne peut pas mettre l'application GitHub Actions en exception. La release
+  pousse donc avec une clé de déploiement dédiée : clé publique « release.yml — écriture de la
+  branche deploy », clé privée dans le secret `DEPLOY_BRANCH_KEY`, aucune copie locale. **Reste à Samlepirate :**
 inviter les contributeurs en **Write**, sur le dépôt public et sur `empire-contre-intox-sources`.
 
 ### C8 — Guide d'installation et de contribution

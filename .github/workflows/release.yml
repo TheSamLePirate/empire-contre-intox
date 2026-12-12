@@ -116,7 +116,7 @@ jobs:
     needs: images
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read   # writes go through the deploy key, not the job token
     concurrency:
       group: deploy-branch
       cancel-in-progress: false
@@ -126,7 +126,10 @@ jobs:
           persist-credentials: false
       - name: Point the deploy branch at the new images
         env:
-          GH_TOKEN: ${{ github.token }}
+          # The deploy branch is locked by a ruleset: only this deploy key may write to it
+          # (a personal repository cannot exempt the GitHub Actions app). Without the lock, any
+          # contributor with Write access could point production at an image of their choice.
+          DEPLOY_KEY: ${{ secrets.DEPLOY_BRANCH_KEY }}
           SITE: ${{ needs.images.outputs.site }}
           CALENDAR: ${{ needs.images.outputs.calendar }}
           LIVES: ${{ needs.images.outputs.lives }}
@@ -138,7 +141,16 @@ jobs:
           cd "$RUNNER_TEMP/deploy"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error::secret DEPLOY_BRANCH_KEY missing (deploy key allowed to write the deploy branch)"
+            exit 1
+          fi
+          install -m 600 /dev/null "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          # github.com host keys, from the GitHub meta API (no trust on first use)
+          curl -fsSL https://api.github.com/meta | python3 -c "import json,sys; print('\n'.join('github.com ' + k for k in json.load(sys.stdin)['ssh_keys']))" > "$RUNNER_TEMP/known_hosts"
+          git remote add origin "git@github.com:${GITHUB_REPOSITORY}.git"
           # (first run: the branch does not exist yet — it starts as an orphan holding compose.yml alone)
           if git fetch -q --depth=1 origin deploy 2>/dev/null; then
             git checkout -q -b deploy FETCH_HEAD
