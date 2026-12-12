@@ -81,7 +81,7 @@ Contributeur — Windows / macOS / Linux — Git + Git Bash + Node 24 + Python 3
              2. build & push GHCR : ghcr.io/thesamlepirate/empire-contre-intox:{site,calendar,lives,counter}-<sha7>-<run>.<attempt>
              3. réécrit compose.yml sur la branche `deploy` (tags immuables) → commit du bot
              4. publie le miroir GitHub Pages (même commit)
-             5. smoke : attend /version.txt == sha7 sur empire-contre-intox.com, puis vérifie les 200
+             5. smoke : attend /version.json == sha7 sur empire-contre-intox.com, puis vérifie les 200
                     │
 Portainer — stack Git « empire-contre-intox-site », refs/heads/deploy, compose.yml, polling 2 min
              nouveau commit → pull des images → recréation des services · secrets dans les variables de la stack
@@ -223,6 +223,14 @@ moment de l'exécution.
 
 **Fin :** aucun blob de `a_traiter/` atteignable sur GitHub ; clone frais vert.
 
+**❎ Abandonné le 12/12/2026, après essai à blanc** (décision de Samlepirate). Sur une copie du miroir C0 :
+l'historique GitHub ne contenait que **114 fichiers** de `a_traiter/` (`provox-entropie/`, `provoxys-son/`),
+touchés par **11 commits** ; les documents (exports Canva `.docx`, `.odt`) ne portent **aucune métadonnée
+personnelle** (auteur : « Apache POI ») et leur contenu est en grande partie déjà publié dans les pages. La
+purge ne libérait que **6 Mo** (689 → 683 Mo) contre la réécriture des 228 commits, le re-clone de tous les
+postes et une demande au support GitHub pour les références des PR 3 à 5. Ces fichiers restent dans
+l'ancien historique ; plus rien n'y est ajouté (`a_traiter/` est ignoré depuis C2).
+
 ### C4 — Portabilité (Windows / macOS / Linux, Claude Code / Codex)
 
 | Fichier | Changement |
@@ -257,7 +265,7 @@ Codex, lancé à la racine, cite la charte et propose la skill `nouveau-dossier`
 | `.github/workflows/deploy.yml` | Supprimé (absorbé par `release.yml`) |
 | `deploy/compose.yml` | Gabarit de production : `image:` (pas `build:`), mêmes services, volumes, ports, `tmpfs`, variables qu'aujourd'hui |
 | `deploy/render-compose.sh` | Remplit le gabarit avec les 4 références d'image |
-| `Dockerfile` | Écrit `/version.txt` (`BUILD_SHA`) dans l'image du site |
+| `Dockerfile` | Écrit `/version.json` (`BUILD_SHA`) dans l'image du site |
 | `counter/Dockerfile` | Bun 1.1 → **1.3.14** (aligné sur les autres services) |
 | `docker-compose.yml` | Reste pour le développement local (optionnel, jamais exigé) |
 | `scripts/deploy-portainer.sh` | Gardé pour le dépannage ; en tête : « la production se déploie par la CI » |
@@ -270,7 +278,23 @@ Points de détail :
 - Le smoke test **n'échoue pas le merge** (il a déjà eu lieu) : il rend le run rouge et l'écrit dans le résumé.
 
 **Fin :** un merge de test produit 4 images sur GHCR, un commit sur `deploy`, Pages à jour, et (après C6)
-`https://empire-contre-intox.com/version.txt` = le SHA du merge en moins de 10 minutes.
+`https://empire-contre-intox.com/version.json` = le SHA du merge en moins de 10 minutes.
+
+**🔧 Écrit le 12/12/2026** (branche `collab/c5-ci`) — en attente du merge pour le premier vrai passage.
+
+- `release.yml` : jobs `images` → `deploy-branch` → `smoke`, et `pages-build` → `pages-deploy` en parallèle.
+  Un seul package GHCR, `ghcr.io/thesamlepirate/empire-contre-intox`, tags `<service>-<sha7>-<run>.<attempt>`.
+  La branche `deploy` est créée orpheline au premier passage (`compose.yml` + `README.md`).
+- `smoke` ne tourne que si la **variable de dépôt `PORTAINER_GITOPS` = `true`** : à poser **après** la
+  bascule C6, sinon chaque release serait rouge tant que la production ne suit pas `deploy`.
+- `verify.yml` (PR) : `vitest --testTimeout=60000` (trois tests numériques lourds dépassent 5 s sur une
+  machine chargée), empreintes, RSS, `npm run build`, et build des 4 images sans push. `npm run check`
+  n'est **pas** exigé tant que ses 102 erreurs préexistantes ne sont pas corrigées.
+- Contrôle de déploiement : `/version.json` (servi `no-cache` par la règle `.json` de Nginx), plutôt que
+  `version.txt`.
+- Vérifié en local : actionlint (ShellCheck compris) sans remarque ; gabarit rendu et validé par
+  `docker compose config` ; `render-compose.sh` refuse une référence invalide ; vitest 106/106 ;
+  `npm run build` → 1 643 fichiers validés.
 
 ### C6 — Bascule Portainer (toi, dans l'interface ; procédure exacte fournie par l'agent)
 
@@ -378,7 +402,7 @@ C4 peut avancer en parallèle de J3, mais **personne n'est invité avant J4**.
 | Un fichier jamais commité contient une donnée privée | Relecture de chaque fichier avant le premier commit (C1) |
 | Fichier > 100 Mo dans le dépôt privé | Contrôle de taille avant le premier push (C2) |
 | GHCR public expose l'image | L'image ne contient que le site public et le code déjà public ; secrets injectés à l'exécution |
-| Polling Portainer : jusqu'à 2 min de délai | Accepté ; le smoke test attend `version.txt` |
+| Polling Portainer : jusqu'à 2 min de délai | Accepté ; le smoke test attend `version.json` |
 
 ## 8. Sources
 

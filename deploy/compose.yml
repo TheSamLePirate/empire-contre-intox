@@ -1,0 +1,71 @@
+# Production stack « empire-contre-intox-site » — GABARIT.
+#
+# Ce fichier n'est PAS déployé tel quel : la CI (.github/workflows/release.yml) remplace les
+# quatre marqueurs d'image (SITE, CALENDAR, LIVES, COUNTER) par les images qu'elle vient de
+# publier sur GHCR (tags immuables
+# <service>-<sha7>-<run>.<attempt>), puis commite le résultat sous le nom compose.yml sur la
+# branche `deploy`. Portainer surveille cette branche et recrée la stack à chaque commit.
+#
+# Les secrets (LIVES_INTERNAL_TOKEN, TIKTOK_SESSION_ID, DISCORD_TOKEN) sont des variables
+# de la stack dans Portainer : jamais dans ce dépôt, jamais dans une image.
+# Le docker-compose.yml de la racine reste pour un build local (développement).
+services:
+  site:
+    image: __SITE_IMAGE__
+    depends_on:
+      - counter
+      - calendar
+      - lives
+    ports:
+      - "${SITE_PORT:-3004}:80"
+    restart: unless-stopped
+
+  calendar:
+    image: __CALENDAR_IMAGE__
+    environment:
+      PORT: 3002
+      CALENDAR_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
+      CALENDAR_DATA_DIR: /data
+      CALENDAR_SEED: /app/seed/events.json
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
+      LIVES_URL: http://lives:3003
+    volumes:
+      - calendar-data:/data
+    restart: unless-stopped
+
+  lives:
+    image: __LIVES_IMAGE__
+    environment:
+      PORT: 3003
+      CALENDAR_URL: http://calendar:3002
+      LIVES_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
+      TIKTOK_SESSION_ID: "${TIKTOK_SESSION_ID:?Set TIKTOK_SESSION_ID in the Portainer stack}"
+      TIKTOK_TARGET_IDC: "${TIKTOK_TARGET_IDC:-}"
+      DISCORD_TOKEN: "${DISCORD_TOKEN:-}"
+      LIVES_DATA_DIR: /data
+    volumes:
+      - lives-data:/data
+    tmpfs:
+      - /tmp/eci-lives-media:size=536870912,uid=1000,gid=1000
+    restart: unless-stopped
+
+  counter:
+    image: __COUNTER_IMAGE__
+    environment:
+      PORT: 3001
+      DB_PATH: /data/visits.sqlite
+      MAX_DISTINCT_PATHS: "${MAX_DISTINCT_PATHS:-2000}"
+      RATE_LIMIT_WINDOW_MS: "${RATE_LIMIT_WINDOW_MS:-60000}"
+      RATE_LIMIT_PER_CLIENT: "${RATE_LIMIT_PER_CLIENT:-120}"
+      RATE_LIMIT_GLOBAL: "${RATE_LIMIT_GLOBAL:-6000}"
+    volumes:
+      - counter-data:/data
+    restart: unless-stopped
+
+# Volumes nommés : Docker les préfixe par le nom de la stack. La stack DOIT garder le nom
+# « empire-contre-intox-site » pour retrouver ses données (compteur, calendrier, lives).
+volumes:
+  lives-data:
+  counter-data:
+  calendar-data:

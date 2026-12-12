@@ -729,6 +729,15 @@ En plus de GitHub Pages, le site peut être servi comme site statique Docker/Ngi
   - `counter/` — mini-service Bun + SQLite pour le compteur public de visites par page ;
   - `assets/visit-counter.js` — script front qui incrémente et affiche le compteur de la page courante.
 
+**Déploiement par la CI (cible, plan `docs/PLAN-COLLABORATION-AAA.md`).** Chaque merge sur `main`
+lance `.github/workflows/release.yml` : les quatre images (site, calendar, lives, counter) sont
+construites et publiées sur GHCR (`ghcr.io/thesamlepirate/empire-contre-intox:<service>-<sha7>-<run>.<attempt>`),
+puis `compose.yml` est réécrit sur la branche **`deploy`** (gabarit `deploy/compose.yml`) — Portainer
+surveille cette branche et recrée la stack. Le miroir Pages part du même commit. Aucun contributeur
+n'a besoin de Docker. Les PR passent par `.github/workflows/verify.yml` (tests, build, images sans push).
+**Tant que la stack n'est pas basculée sur Git (lot C6)**, la production se déploie encore avec le
+script ci-dessous ; ensuite, il ne sert plus qu'au dépannage.
+
 Commande recommandée depuis la racine du dépôt :
 
 ```bash
