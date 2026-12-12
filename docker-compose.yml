@@ -22,7 +22,7 @@ services:
       CALENDAR_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
       CALENDAR_DATA_DIR: /data
       CALENDAR_SEED: /app/seed/events.json
-      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:-}"
       LIVES_URL: http://lives:3003
     volumes:
       - calendar-data:/data
@@ -37,9 +37,9 @@ services:
       PORT: 3003
       CALENDAR_URL: http://calendar:3002
       LIVES_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
-      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:-}"
       # Fourni par le .env du dépôt (envoyé comme environnement de la stack) : aucun fichier hôte requis.
-      TIKTOK_SESSION_ID: "${TIKTOK_SESSION_ID:?Set TIKTOK_SESSION_ID in .env}"
+      TIKTOK_SESSION_ID: "${TIKTOK_SESSION_ID:-}"
       TIKTOK_TARGET_IDC: "${TIKTOK_TARGET_IDC:-}"
       DISCORD_TOKEN: "${DISCORD_TOKEN:-}"
       LIVES_DATA_DIR: /data
