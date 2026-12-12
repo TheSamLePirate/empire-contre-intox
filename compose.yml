@@ -15,7 +15,7 @@
 # Le docker-compose.yml de la racine reste pour un build local (développement).
 services:
   site:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:site-43d99f3-4.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:site-e6277f2-5.1
     depends_on:
       - counter
       - calendar
@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
 
   calendar:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:calendar-43d99f3-4.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:calendar-e6277f2-5.1
     environment:
       PORT: 3002
       CALENDAR_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   lives:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:lives-43d99f3-4.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:lives-e6277f2-5.1
     environment:
       PORT: 3003
       CALENDAR_URL: http://calendar:3002
@@ -55,7 +55,7 @@ services:
     restart: unless-stopped
 
   counter:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:counter-43d99f3-4.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:counter-e6277f2-5.1
     environment:
       PORT: 3001
       DB_PATH: /data/visits.sqlite
