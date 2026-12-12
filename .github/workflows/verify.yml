@@ -71,6 +71,8 @@ jobs:
         run: npm run verify -- provoxys/son/index.html --no-verbatim --no-build --no-katex
 
   images:
+    # Stable name: the main ruleset requires "images (site)", "images (calendar)"…
+    name: images (${{ matrix.service }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
