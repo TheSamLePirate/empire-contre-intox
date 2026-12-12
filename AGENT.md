@@ -706,6 +706,12 @@ Page codex ECI qui rassemble les sources de **tous** les dossiers, avec **barre 
   - `gh api repos/TheSamLePirate/empire-contre-intox/pages/builds/latest --jq .status` → `built` ;
   - `curl -s -o /dev/null -w "%{http_code}"` sur les URLs touchées → `200`.
 - `.gitignore` en place : `.DS_Store`, fichiers verrou office (`.~lock.*#`), `a_traiter/` (sources de travail privées). Ne jamais committer ce genre de fichiers.
+- **`a_traiter/` est un dépôt Git à part, privé** : `TheSamLePirate/empire-contre-intox-sources`,
+  partagé avec les contributeurs. Il contient les transcripts, journaux, briefs d'images et
+  générateurs de pages (`<dossier>/build/`). Le cloner **dans** le dépôt public :
+  `git clone https://github.com/TheSamLePirate/empire-contre-intox-sources.git a_traiter`.
+  Ses commits et ses push se font **dans** `a_traiter/` (`git -C a_traiter …`), séparément du
+  dépôt public. Les sources des ateliers React, elles, sont publiques : `ateliers/`.
 - **Toujours stager `rss.xml` avec `index.html`** (régénéré via `scripts/generate-rss.py`) pour que le flux reflète les dossiers publiés.
 
 ## Déploiement Portainer (domaine `empire-contre-intox.com`)

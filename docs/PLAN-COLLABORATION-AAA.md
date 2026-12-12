@@ -183,6 +183,27 @@ Points d'attention : les `.odt` / `.docx` / `.pdf` (1,2 Go sur disque) — véri
 **Fin :** clone frais du dépôt public + clone du privé dans `a_traiter/` → la skill `nouveau-dossier` retrouve
 ses fichiers ; `git ls-files a_traiter` est vide dans le dépôt public.
 
+**✅ Fait le 12/12/2026** (branche `collab/c2-sources`, empilée sur C1).
+
+- Dépôt privé créé par Samlepirate ; `a_traiter/` y est versé tel quel (commit `475d927`, **1 394
+  fichiers, ≈ 430 Mo**), avec `.gitignore` (système, `__pycache__/`, `.build/`, secrets) et `README.md`
+  (installation, organisation, règles). Les modifications locales en cours (`provoxys-son/ateliers.py`,
+  `journal.md`, `script-live-son.md`) y sont entrées dans leur état du jour.
+- **Exclu** : `phantom-word-et-powerpoint/L'agriculture.pptx` (107,6 Mo > limite GitHub), gardé sur le
+  poste et dans la sauvegarde C0. `L'Abeille Apis Mellifera - Étude Complète.pptx` (98,5 Mo) passe sous la
+  limite.
+- Balayage des secrets (clés OpenAI / OpenRouter / Anthropic, GitHub, AWS, Slack, Google, jetons
+  TikTok / Discord) : aucun ; seuls des faux positifs (un lien d'article, des images base64).
+- Dépôt public : `a_traiter/` ignoré, ses 77 fichiers encore suivis retirés de l'index (`git rm --cached`,
+  fichiers conservés sur disque) ; `AGENT.md` explique le clone et la règle des commits séparés.
+- Générateurs Son : les chemins réécrits en C1 pointent sur des dossiers existants (57 composants,
+  28 textes, 44 fiches MIDI, 15 lots de specs) ; les 4 scripts compilent.
+- **Reste pour Samlepirate** : inviter les contributeurs (rôle Write) sur le dépôt privé, en même temps
+  que sur le public (C7).
+- Le fichier `Evolution Partie 1 - Olivier Veinand.odt` porte un nom réel dans son titre. Il n'a jamais
+  été poussé sur le dépôt public (présent seulement dans des points de contrôle locaux `refs/t3/…`) ;
+  il est désormais visible des seuls membres du dépôt privé.
+
 ### C3 — Purge de l'historique public
 
 À faire **après** C1 et C2, **avant** d'inviter quiconque et avant C5 (la purge change tous les SHA).

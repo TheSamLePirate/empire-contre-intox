@@ -8,7 +8,8 @@
 
 # Sources de travail non publiées (contiennent des métadonnées privées,
 # ex. le vrai nom de l'auteur dans les .pptx) — ne jamais publier.
-#a_traiter/
+# a_traiter/ est un clone du dépôt PRIVÉ TheSamLePirate/empire-contre-intox-sources.
+a_traiter/
 
 # Outils / plans de l'agent (pas du contenu du site)
 .pi/
