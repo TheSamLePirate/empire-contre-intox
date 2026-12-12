@@ -13,6 +13,9 @@
 # Private source material explicitly excluded by the project charter
 a_traiter/
 
+# React atelier sources: only their bundles (committed next to the pages) are served
+ateliers/
+
 # Local dependency/build artefacts
 node_modules/
 **/node_modules/

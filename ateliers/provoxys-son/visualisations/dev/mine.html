@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harnais — ateliers Le Son</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mine/son-viz.css">
+<style>
+ body{margin:0;background:#050811;color:#e7dcc1;font-family:Fraunces,Georgia,serif}
+ header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid rgba(214,172,85,.2)}
+ header a{color:#d6ac55;font:600 12px Cinzel,serif;letter-spacing:.1em;text-decoration:none}
+ header a.on{color:#5fe3c8}
+ .atelier{margin:16px auto;padding:0 16px;max-width:1800px}
+ .atelier.is-full{position:fixed;inset:0;max-width:none;margin:0;padding:12px;background:#050811;z-index:10;overflow:auto}
+ #fs{margin-left:auto}
+</style></head>
+<body>
+<header id="nav"></header>
+<div class="atelier" id="host"><div id="root"></div></div>
+<script>if(new URLSearchParams(location.search).get('force'))window.__SV_FORCE=true;</script>
+<script src="mine/son-viz.js"></script>
+<script>
+ const q=new URLSearchParams(location.search), id=q.get('id')||'S01';
+ const nav=document.getElementById('nav');
+ for(const s of SonViz.ids()){const a=document.createElement('a');a.href='?id='+s;a.textContent=s;if(s===id)a.className='on';nav.append(a);}
+ const b=document.createElement('button');b.id='fs';b.textContent='Plein écran (classe)';b.onclick=()=>document.getElementById('host').classList.toggle('is-full');nav.append(b);
+ if(!SonViz.mount(document.getElementById('root'), id, q.get('seed')?Number(q.get('seed')):undefined)) document.getElementById('root').textContent='Atelier inconnu : '+id;
+ window.addEventListener('error',e=>{document.title='ERREUR '+e.message});
+</script>
+</body></html>

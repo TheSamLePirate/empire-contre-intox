@@ -112,7 +112,8 @@ samlepirate/                    ← créateur Samlepirate
     portraits.html              ← 20 fiches en six actes
     assets/                     ← hero + 8 illustrations + 3 vignettes + 20 portraits
                                   + bundle sophismes-viz.js/.css
-                                  SOURCES ET GÉNÉRATEURS : a_traiter/sophisme-rethorique/build/
+                                  SOURCES DES ATELIERS : ateliers/sophisme-rethorique/visualisations/
+                                  GÉNÉRATEURS DE PAGES : a_traiter/sophisme-rethorique/build/ (dépôt privé)
   ordinateur-1983/              ← Dossier XXVII (codex ECI + mono pour le code)
     index.html                  ← 15 chapitres, 15 expériences interactives, CPU 8 bits exécutable
     assets/                     ← hero + 5 illustrations de chapitre + vignette d'index
@@ -133,6 +134,12 @@ sources/                        ← Dossier XXVIII « Les Sources » — vérifi
   dossier-*.md                  ← audit par dossier (affirmation → verdict → source avec URL)
   refs-doi-*.md                 ← références primaires à comité de lecture (DOI vérifiés)
   chronos-bibliographie.md · sources_audit_scientifique_chronos.csv
+ateliers/                       ← SOURCES des ateliers React (TSX), versionnées et publiques
+  <dossier-de-travail>/visualisations/   même nom et même profondeur que dans a_traiter/ :
+                                  provox-entropie (XXV) · lumiere (XXVIII) · sophisme-rethorique (XXIX)
+                                  · provoxys-son (XXXI). Jamais servies : seul le bundle committé à côté
+                                  de la page l'est. Les transcripts et générateurs de pages restent dans
+                                  a_traiter/ (privé). Plan : docs/PLAN-COLLABORATION-AAA.md
 LICENCE-CONTENU.md              ← licence de contenu CC BY-NC-ND 4.0 (textes, transcriptions, images, médias)
 scripts/stamp-assets.py         ← empreintes de cache ?v= des scripts/styles (voir « Cache navigateur »)
 scripts/build-lumiere-viz.sh    ← build complet des ateliers du Dossier XXVIII + empreintes

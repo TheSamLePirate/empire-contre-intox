@@ -4,7 +4,7 @@
 #
 #   1. worker des mirages   src/lib/mirage-worker.ts → provoxys/lumiere/assets/mirage-worker.js
 #   2. empreintes embarquées dans les sources (URL du worker et de l'atlas dans le TSX)
-#   3. bundle des ateliers  a_traiter/lumiere/visualisations/mount.tsx → assets/lumiere-viz.js
+#   3. bundle des ateliers  ateliers/lumiere/visualisations/mount.tsx → assets/lumiere-viz.js
 #   4. feuille de style     styles.css → assets/lumiere-viz.css
 #   5. empreintes ?v= des pages HTML du dossier (scripts/stamp-assets.py)
 #
@@ -13,9 +13,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SRC=a_traiter/lumiere/visualisations
+SRC=ateliers/lumiere/visualisations
 OUT=provoxys/lumiere/assets
-[[ -f "$SRC/mount.tsx" ]] || { echo "Sources introuvables : $SRC (dossier de travail privé)" >&2; exit 1; }
+[[ -f "$SRC/mount.tsx" ]] || { echo "Sources introuvables : $SRC (sources publiques des ateliers, voir ateliers/)" >&2; exit 1; }
 
 hash12() { shasum -a 256 "$1" | cut -c1-12; }
 

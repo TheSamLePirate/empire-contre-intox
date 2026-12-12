@@ -54,6 +54,6 @@ Pour une prévisualisation éditoriale, importer `EntropyVisualizationsGallery`.
 Commandes reproductibles depuis la racine du projet :
 
 ```sh
-npx tsc -p a_traiter/provox-entropie/visualisations/tsconfig.json
+npx tsc -p ateliers/provox-entropie/visualisations/tsconfig.json
 npm test -- --run tests/entropy-visualizations.test.ts
 ```

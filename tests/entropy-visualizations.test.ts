@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { entropyVisualizations } from "../a_traiter/provox-entropie/visualisations/registry";
+import { entropyVisualizations } from "../ateliers/provox-entropie/visualisations/registry";
 import {
   binaryEntropy,
   entropyNatural,
@@ -9,38 +9,38 @@ import {
   mulberry32,
   normalize,
   shannonEntropy,
-} from "../a_traiter/provox-entropie/visualisations/shared/math";
+} from "../ateliers/provox-entropie/visualisations/shared/math";
 import {
   advanceMaxwellParticle,
   createMaxwellParticles,
   type MaxwellParticle,
-} from "../a_traiter/provox-entropie/visualisations/components/V18DemonMaxwell";
+} from "../ateliers/provox-entropie/visualisations/components/V18DemonMaxwell";
 import {
   diffusionPosition,
   elasticCollisionPositions,
   keplerPosition,
-} from "../a_traiter/provox-entropie/visualisations/components/V01FlecheDuTemps";
+} from "../ateliers/provox-entropie/visualisations/components/V01FlecheDuTemps";
 import {
   CARNOT_PARTICLE_RADIUS,
   carnotPhaseDurations,
   carnotParticlePosition,
   sampleCarnotSegment,
-} from "../a_traiter/provox-entropie/visualisations/components/V03CycleCarnotSynchronise";
-import { jouleWeightY } from "../a_traiter/provox-entropie/visualisations/components/V04ExperienceJoule";
-import { redistribute } from "../a_traiter/provox-entropie/visualisations/components/V17CodageShannon";
-import { configuration } from "../a_traiter/provox-entropie/visualisations/components/V07GrilleConfigurations";
-import { oscillatorQuanta } from "../a_traiter/provox-entropie/visualisations/components/V09EinsteinSolids";
+} from "../ateliers/provox-entropie/visualisations/components/V03CycleCarnotSynchronise";
+import { jouleWeightY } from "../ateliers/provox-entropie/visualisations/components/V04ExperienceJoule";
+import { redistribute } from "../ateliers/provox-entropie/visualisations/components/V17CodageShannon";
+import { configuration } from "../ateliers/provox-entropie/visualisations/components/V07GrilleConfigurations";
+import { oscillatorQuanta } from "../ateliers/provox-entropie/visualisations/components/V09EinsteinSolids";
 import {
   COSMIC_EXPANSION,
   cosmicExpandedPosition,
   createCosmicField,
-} from "../a_traiter/provox-entropie/visualisations/components/V25FriseCosmique";
+} from "../ateliers/provox-entropie/visualisations/components/V25FriseCosmique";
 import {
   COARSE_PARTICLE_RADIUS,
   coarseParticleState,
   reflectCoordinate,
   type CoarseParticle,
-} from "../a_traiter/provox-entropie/visualisations/components/V21CoarseGraining";
+} from "../ateliers/provox-entropie/visualisations/components/V21CoarseGraining";
 
 describe("entropy visualization math", () => {
   it("computes binary entropy at its extrema and maximum", () => {
