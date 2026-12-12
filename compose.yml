@@ -8,10 +8,14 @@
 #
 # Les secrets (LIVES_INTERNAL_TOKEN, TIKTOK_SESSION_ID, DISCORD_TOKEN) sont des variables
 # de la stack dans Portainer : jamais dans ce dépôt, jamais dans une image.
+# Jamais de ${VAR:?…} ici : Portainer 2.9 lance `docker-compose down` SANS les variables de
+# la stack, et une interpolation obligatoire rend alors la stack impossible à arrêter ou à
+# supprimer. Un secret manquant reste visible : lives refuse de démarrer sans un
+# LIVES_INTERNAL_TOKEN d'au moins 32 caractères (lives-service/server.ts).
 # Le docker-compose.yml de la racine reste pour un build local (développement).
 services:
   site:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:site-7af73a4-1.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:site-5643d03-2.1
     depends_on:
       - counter
       - calendar
@@ -21,26 +25,26 @@ services:
     restart: unless-stopped
 
   calendar:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:calendar-7af73a4-1.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:calendar-5643d03-2.1
     environment:
       PORT: 3002
       CALENDAR_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
       CALENDAR_DATA_DIR: /data
       CALENDAR_SEED: /app/seed/events.json
-      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:-}"
       LIVES_URL: http://lives:3003
     volumes:
       - calendar-data:/data
     restart: unless-stopped
 
   lives:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:lives-7af73a4-1.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:lives-5643d03-2.1
     environment:
       PORT: 3003
       CALENDAR_URL: http://calendar:3002
       LIVES_ORIGIN: "${CALENDAR_ORIGIN:-https://empire-contre-intox.com}"
-      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:?Set a random token of at least 32 characters}"
-      TIKTOK_SESSION_ID: "${TIKTOK_SESSION_ID:?Set TIKTOK_SESSION_ID in the Portainer stack}"
+      LIVES_INTERNAL_TOKEN: "${LIVES_INTERNAL_TOKEN:-}"
+      TIKTOK_SESSION_ID: "${TIKTOK_SESSION_ID:-}"
       TIKTOK_TARGET_IDC: "${TIKTOK_TARGET_IDC:-}"
       DISCORD_TOKEN: "${DISCORD_TOKEN:-}"
       LIVES_DATA_DIR: /data
@@ -51,7 +55,7 @@ services:
     restart: unless-stopped
 
   counter:
-    image: ghcr.io/thesamlepirate/empire-contre-intox:counter-7af73a4-1.1
+    image: ghcr.io/thesamlepirate/empire-contre-intox:counter-5643d03-2.1
     environment:
       PORT: 3001
       DB_PATH: /data/visits.sqlite
