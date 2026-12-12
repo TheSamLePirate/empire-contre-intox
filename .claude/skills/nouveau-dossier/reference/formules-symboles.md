@@ -59,18 +59,18 @@ Tout se lance **depuis la racine du dépôt**, une fois la page écrite, avec se
 
 ```bash
 S=.claude/skills/nouveau-dossier/scripts/formules-symboles.py
-python3 $S <equipe>/<dossier>/index.html --init    # 1. squelette symboles.md (un § par bloc)
+npm run -s py -- $S <equipe>/<dossier>/index.html --init    # 1. squelette symboles.md (un § par bloc)
 #   … remplir symboles.md (§5, agents en parallèle §6) …
-python3 $S <equipe>/<dossier>/index.html           # 2. annote la page EN PLACE + rapports
-python3 $S <equipe>/<dossier>/index.html --check   # 3. sort en 1 s'il manque quoi que ce soit
-python3 $S <equipe>/<dossier>/index.html --retirer # (annule tout : page d'origine à l'octet près)
+npm run -s py -- $S <equipe>/<dossier>/index.html           # 2. annote la page EN PLACE + rapports
+npm run -s py -- $S <equipe>/<dossier>/index.html --check   # 3. sort en 1 s'il manque quoi que ce soit
+npm run -s py -- $S <equipe>/<dossier>/index.html --retirer # (annule tout : page d'origine à l'octet près)
 ```
 
 - La passe 2 est **idempotente** : elle repart toujours du TeX d'origine (gardé dans
   `data-tex-src`) et régénère tout. On relance après chaque modification de `symboles.md`, **et
   après chaque modification d'une formule dans la page**.
 - Elle ajoute d'elle-même les liens vers `assets/eci-formules.css` et `.js` (chemin relatif calculé).
-  Lancer ensuite `python3 scripts/stamp-assets.py` pour leurs empreintes `?v=`.
+  Lancer ensuite `npm run stamp` pour leurs empreintes `?v=`.
 - Page compagnon (`portraits.html`…) : fichier `symboles-portraits.md`, rapports dans
   `a_traiter/formules/<dossier>-portraits/`.
 - Rapports (non publiés) dans `a_traiter/formules/<dossier>/` :

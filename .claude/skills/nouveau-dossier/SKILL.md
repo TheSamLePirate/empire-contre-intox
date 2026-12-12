@@ -18,7 +18,7 @@ génétiques, Politique française 2026, Le Singe Aquatique, L'Esclavage triangu
 au transcript, **factuellement vérifiée**, intégrée à l'index et au dossier
 `sources/`, et publiable sans casse.
 
-> Lire d'abord `AGENT.md` (à la racine du dépôt) : c'est la charte du projet, ce
+> Lire d'abord `AGENTS.md` (à la racine du dépôt) : c'est la charte du projet, ce
 > skill en est la mise en œuvre opérationnelle. Ce dossier contient en plus :
 > - `reference/design-system.md` — tokens codex + **correctif révélation** + dataviz
 >   + **formules LaTeX/KaTeX obligatoires (§7)** + **lecture orale « Se lit » (§7 d bis)**
@@ -49,7 +49,7 @@ Les chemins ci-dessous sont relatifs à la racine du dépôt et à
 
 ## Vue d'ensemble — les 15 étapes
 
-0. Lire AGENT.md + ce skill.
+0. Lire AGENTS.md + ce skill.
 1. **Lire 100 % du/des transcript(s)** (en entier, vraiment). Ouvrir dans la
    foulée le **journal de travail** `a_traiter/<dossier>/journal.md` (voir
    « Journal de travail » ci-dessous) : il survit à la compaction, pas le contexte.
@@ -111,10 +111,21 @@ Les chemins ci-dessous sont relatifs à la racine du dépôt et à
    illustrations de chapitre** (une par grand thème). **Le faire TÔT** (dès que le
    plan des chapitres et les noms de fichiers sont arrêtés) puis **confier la
    génération à Codex EN PARALLÈLE** — voir « Parallélisation » ci-dessous.
+   **Sans générateur d'images** (pas de `codex`, pas d'outil d'image) : le brief
+   `images_a_generer.md` **suffit**, la génération sera faite par quelqu'un d'autre.
+   Copier l'image provisoire commune
+   `.claude/skills/nouveau-dossier/assets/image-a-venir.png` sous le **nom définitif**
+   de chaque image (hero compris : le build exige l'image de la carte d'index), finir
+   tout le reste du process, puis ouvrir la PR avec le label **`images-a-generer`**.
+   La CI (`npm run placeholders:check`) **refuse la fusion** tant qu'une copie de
+   l'image provisoire reste versionnée ; qui génère les images les pousse sur la
+   même branche, sous les mêmes noms.
 9. **Vérifier la page en navigateur** — **navigateur intégré** de Claude Code
    (`preview_start` sur la config `site-statique` de `.claude/launch.json`, voir
    « Vérification navigateur ») : sections hautes révélées, balayage de largeurs
    360 → 3840 px sans scroll horizontal, JS sans erreur console, ancres nav OK.
+   Sans navigateur intégré (Codex, Claude Desktop) : `npm run serve` et donner à
+   l'utilisateur les URL et la grille de « Vérification par l'utilisateur ».
 10. **Documenter `sources/`** : `dossier-<N>-<nom>.md` + références (DOI ou
     institutionnelles), mettre à jour `sources/README.md`, **surfacer dans
     `sources.html`** (section + fiches + compteurs). Voir `reference/sources-and-index.md`.
@@ -123,15 +134,17 @@ Les chemins ci-dessous sont relatifs à la racine du dépôt et à
 11 bis. **Déclarer les fichiers dans `config/legacy-public-manifest.json`.**
     **OBLIGATOIRE** — sans ça le build casse (« Missing social image for dossier »).
     Voir « Manifeste public » ci-dessous.
-12. **Régénérer le flux RSS** : `python3 scripts/generate-rss.py` (depuis la racine
+12. **Régénérer le flux RSS** : `npm run rss` (depuis la racine
     du dépôt) relit `index.html` et réécrit `rss.xml`. **OBLIGATOIRE dès que l'index
     change** (ajout/modif/réordonnancement). Vérifier que le flux est bien formé et
     contient le nouveau dossier — voir « Flux RSS » ci-dessous.
 13. **(Quand les images sont générées)** vérifier visuellement, intégrer (hero +
     figures), **optimiser** (`scripts/optimize-pngs.sh`), réutiliser dans `sources.html`.
 14. **(Optionnel) Dataviz SVG interactives** dans le langage codex (design-system §5).
-15. **Publier seulement si demandé** : commit (FR, co-author) + push, puis vérifier
-    build Pages `built` + `200`. Attention au **piège des références orphelines**.
+15. **Publier seulement si demandé** — par **Pull Request**, jamais en poussant sur
+    `main` (protégée) : `npm run precheck` vert, commit (FR, co-author) sur la branche
+    `dossier/<slug>`, push, `gh pr create`. Le merge déclenche la mise en ligne (CI →
+    Portainer). Voir « Publication ». Attention au **piège des références orphelines**.
 
 ---
 
@@ -144,7 +157,8 @@ Trois pistes tournent **en parallèle** ; ne pas les attendre l'une l'autre :
    de l'audit et des fiches : l'étape 10 (`sources/`) peut elle aussi être
    **déléguée à un sous-agent** pendant que l'agent principal écrit les chapitres —
    fichiers différents, pas de conflit.
-2. **Génération des images par Codex** (`codex` CLI, déjà installé) — dès que le
+2. **Génération des images par Codex** (`codex` CLI ; **si `codex` est absent**, voir l'étape 8 :
+   image provisoire + label `images-a-generer`) — dès que le
    plan des chapitres et les **noms de fichiers** sont figés, écrire
    `images_a_generer.md` (étape 8) puis **lancer Codex en arrière-plan** et
    continuer sans l'attendre :
@@ -228,7 +242,7 @@ vide jusqu'à génération — le signaler à l'utilisateur).
   page**.
 
 ```
-python3 .claude/skills/nouveau-dossier/scripts/check-coverage.py \
+npm run coverage -- \
     <equipe>/<dossier>/index.html  <transcript1.txt> [<transcript2.txt> ...]
 # → boucler jusqu'à "TOTAL manquants : 0"
 ```
@@ -239,7 +253,7 @@ python3 .claude/skills/nouveau-dossier/scripts/check-coverage.py \
 
 **Outil : le navigateur intégré de Claude Code** (`mcp__Claude_Browser__*`), testé
 en septembre 2026 sur ce Mac : `preview_start` avec `name: "site-statique"` lance un
-`python3 -m http.server 8765` depuis la racine (config dans `.claude/launch.json`),
+`npm run serve` depuis la racine (config dans `.claude/launch.json`),
 puis `navigate` vers `http://localhost:8765/<equipe>/<dossier>/index.html`. Un
 serveur HTTP est indispensable : les pages à bundle module ES et à `fetch()` ne se
 chargent pas en `file://`.
@@ -281,6 +295,27 @@ bouclent en `requestAnimationFrame`), et écrire les captures **en fichier** pui
 
 Détail et pièges connus des largeurs : design-system §9.
 
+### Vérification par l'utilisateur (toujours la proposer)
+
+Quel que soit l'agent, l'utilisateur doit pouvoir **voir et contrôler le site sur son
+ordinateur** avant la PR. Le récapitulatif final lui donne :
+
+1. **`npm run serve`**, puis les URL exactes à ouvrir :
+   - `http://127.0.0.1:8765/` (la carte) ;
+   - `http://127.0.0.1:8765/<equipe>/<dossier>/` ;
+   - `http://127.0.0.1:8765/sources/sources.html` (rechercher le sujet).
+2. **Ce qu'il doit regarder**, grille du guide `docs/GUIDE-DOSSIER.md` §4 a :
+   - la carte et le compteur ; l'eyebrow « Dossier N » ;
+   - les chapitres qui apparaissent et les images chargées ;
+   - les formules rendues et survolables ;
+   - le pied de page ;
+   - la fenêtre étroite et le plein écran ;
+   - la console sans rouge.
+3. **`npm run verify -- <page> <transcripts>`** : 0 FAIL.
+4. **`npm run precheck`** : la CI de la PR, en local (`-- --rapide` en 10 s).
+5. En option, **`npm run build && npm run preview`** : le `dist/` exact qui part en
+   production, sur http://localhost:4321/.
+
 ---
 
 ## Manifeste public (`config/legacy-public-manifest.json`) — obligatoire
@@ -303,7 +338,7 @@ chaque page à partir de la carte d'index : il cherche l'image pleine taille
 **À faire pour chaque dossier**, après avoir mis l'index à jour :
 
 ```bash
-python3 - <<'PY'
+npm run -s py -- - <<'PY'
 import io, json, os
 cfg = json.load(io.open('config/legacy-public.json', encoding='utf-8'))
 bad_ext, bad_seg = set(cfg['forbiddenExtensions']), set(cfg['forbiddenSegments'])
@@ -359,7 +394,7 @@ de `index.html`. Il est **généré**, jamais édité à la main.
 - Lancer **depuis la racine du dépôt** :
 
   ```bash
-  python3 scripts/generate-rss.py
+  npm run rss
   # → "rss.xml généré : N items"
   ```
 
@@ -368,7 +403,7 @@ de `index.html`. Il est **généré**, jamais édité à la main.
   (HTML riche : image, résumé, crédit, tags, lien), `enclosure` +
   `media:content`/`media:thumbnail` (image hero, taille réelle), `category` (tags +
   badge), `pubDate` (1er commit git ; repli sinon). Tri **antéchronologique**.
-- **Vérifier** : `python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('rss.xml')"`
+- **Vérifier** : `npm run -s py -- -c "import xml.dom.minidom; xml.dom.minidom.parse('rss.xml')"`
   (bien formé) et que le **nombre d'items** inclut le nouveau dossier.
 - **Publication** : stager `rss.xml` **avec** `index.html`.
 
@@ -380,7 +415,7 @@ de `index.html`. Il est **généré**, jamais édité à la main.
 depuis la racine, et boucler jusqu'à **0 FAIL** :
 
 ```bash
-python3 .claude/skills/nouveau-dossier/scripts/verify-dossier.py \
+npm run verify -- \
     <equipe>/<dossier>/index.html a_traiter/<dossier>/<transcript>.txt [autres .txt]
 # options : --no-build (saute prepare-legacy, ~20 s) · --no-katex · --no-verbatim (dossier sans transcription)
 ```
@@ -429,13 +464,14 @@ Restent à faire **à la main**, parce qu'ils demandent un navigateur ou un œil
       surfacée** dans `sources.html` (fiche + compteurs) ;
 - [ ] **`config/legacy-public-manifest.json` complété** (page, assets, avatars,
       fichiers `sources/`) et `npx tsx scripts/prepare-legacy.ts` **qui passe** ;
-- [ ] **`rss.xml` régénéré** (`python3 scripts/generate-rss.py`), bien formé, et
+- [ ] **`rss.xml` régénéré** (`npm run rss`), bien formé, et
       contenant le nouveau dossier (voir « Flux RSS ») ;
 - [ ] encadrés « anti-intox » pour tous les ⚠️/🔶, corrections des ❌ ;
 - [ ] JS valide (balises équilibrées, pas d'erreur console), révélation OK sur
       sections hautes ;
-- [ ] si publication : `git status` propre côté fichiers du dossier, **pas de
-      référence orpheline** ; build Pages `built` + `200` sur les URLs touchées ;
+- [ ] si publication : `npm run precheck` vert, `git status` propre côté fichiers du
+      dossier, **pas de référence orpheline**, PR ouverte ; après la fusion,
+      `version.json` à jour et `200` sur les URL touchées (voir « Publication ») ;
 - [ ] **Grammalecte** : passe faite sur la page, `grammalecte.md` écrit par l'agent,
       corrections appliquées par script, couverture toujours à 0 manquant ;
 - [ ] mentionner les fichiers créés/modifiés ; les coquilles sont dans `coquilles.md`
@@ -446,24 +482,61 @@ Restent à faire **à la main**, parce qu'ils demandent un navigateur ou un œil
 
 ## Publication (uniquement quand l'utilisateur le demande)
 
-- `verify-dossier.py` à **0 FAIL** juste avant de stager (il vérifie aussi que
-  `rss.xml`, le manifeste et les empreintes sont à jour).
-- Stager **précisément** les fichiers du dossier (page, **`coquilles.md`**,
-  **`grammalecte.md`**, avatars,
-  `assets/*.png` optimisés, `index.html`, **`rss.xml`**,
-  **`config/legacy-public-manifest.json`**, `sources/*`) — **ne pas** balayer les
-  dossiers non suivis sans rapport (`.pi/`, `a_traiter/`, etc.). Utiliser
-  `git add <chemins explicites>`.
-- Message de commit **en français**, terminé par :
-  `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`
-- `git config http.postBuffer 524288000` avant un push lourd d'images.
-- Après push : `gh api repos/TheSamLePirate/empire-contre-intox/pages/builds/latest
-  --jq .status` → `built` ; `curl -s -o /dev/null -w "%{http_code}"` → `200` sur les
-  URLs touchées (page, images, sources).
-- **Piège** : committer `index.html`/`sources.html`/`README.md` qui contiennent déjà
-  du câblage vers un autre dossier **non commité** publie des liens cassés → vérifier
-  les fichiers non suivis référencés et les committer aussi, ou prévenir l'utilisateur
-  (cf. `reference/sources-and-index.md` §E).
+`main` est **protégée** : tout passe par une **Pull Request**, relue et fusionnée par
+Samlepirate. La fusion **met en ligne toute seule** : GitHub Actions construit les images
+Docker, met à jour la branche `deploy`, Portainer redéploie empire-contre-intox.com, et le
+miroir Pages suit. Personne ne lance de déploiement ; `scripts/deploy-portainer.sh` ne sert
+qu'au dépannage.
+
+1. **Contrôles** juste avant de stager, tous deux à zéro échec :
+   - `npm run verify -- <page> <transcripts…>` → **0 FAIL** ;
+   - `npm run precheck` → **tout vert**. C'est exactement le job `site` de la CI :
+     skill Codex, empreintes, images provisoires, RSS, tests, build.
+2. **Branche** : `git switch -c dossier/<slug>`, si le travail n'est pas déjà sur une branche.
+3. **Stager précisément** les fichiers du dossier, avec `git add <chemins explicites>` :
+   - la page, **`coquilles.md`**, **`grammalecte.md`**, `symboles.md` ;
+   - les avatars et les `assets/*.png` optimisés ;
+   - `index.html`, **`rss.xml`**, **`config/legacy-public-manifest.json`**, `sources/*`.
+
+   **Ne pas** balayer les dossiers non suivis sans rapport (`.pi/`, `.codex-pet-runs/`…).
+   `a_traiter/` est ignoré : son contenu se committe **dans** le dépôt privé
+   (`git -C a_traiter add <dossier> && git -C a_traiter commit … && git -C a_traiter push`).
+4. **Commit** : message en français, terminé par le trailer **à ton propre nom** — modèle
+   exact et réglage de réflexion, par exemple
+   `Co-Authored-By: Claude Opus 5.5 (thinking, effort high) <noreply@anthropic.com>`.
+   Pour Codex : `<modèle affiché par /status> (reasoning <niveau>) <noreply@openai.com>`.
+   Jamais un nom recopié. C'est la signature du commit, pas un crédit dans la page
+   (AGENTS.md, « Publication »).
+   Avant un push lourd d'images : `git config http.postBuffer 524288000`.
+5. **Push et PR** :
+   - `git push -u origin dossier/<slug>` ;
+   - `gh pr create --fill --label nouveau-dossier`, plus `--label images-a-generer` si des
+     images provisoires restent ;
+   - remplir la liste de contrôle du gabarit de PR ;
+   - donner l'URL de la PR à l'utilisateur.
+6. **CI de la PR** (`verify.yml`) :
+   - `site` rejoue `npm run precheck` ;
+   - `windows` rejoue les mêmes contrôles sous Windows ;
+   - `images (…)` construit les 4 images sans les publier.
+
+   Un échec se corrige **sur la même branche**.
+7. **Conflit** avec `main` : un autre dossier a été fusionné entre-temps. Faire
+   `git pull origin main`, garder les deux cartes, **renuméroter** le dossier et « Les
+   Sources », puis régénérer — **jamais** de fusion manuelle de `rss.xml` :
+   - `npm run rss` ;
+   - `npm run stamp` ;
+   - `verify` et `precheck`.
+8. **Après la fusion**, vérifier la mise en ligne :
+   - `https://empire-contre-intox.com/version.json` : `sha` = commit de fusion ;
+   - `curl -s -o /dev/null -w "%{http_code}"` → `200` sur les URL touchées ;
+   - le workflow *Release* est vert ; son job `smoke` attend la nouvelle version.
+
+**Piège** : committer `index.html`, `sources.html` ou `README.md` qui contiennent déjà du
+câblage vers un autre dossier **non commité** publie des liens cassés. Vérifier les fichiers
+non suivis référencés, et les committer aussi ou prévenir l'utilisateur
+(cf. `reference/sources-and-index.md` §E).
+
+Le circuit complet, côté humain : **`docs/GUIDE-DOSSIER.md`**.
 
 ---
 
@@ -477,7 +550,7 @@ commandes :
 
 ```bash
 # 1. analyser (14 s pour une page de 33 000 mots) — .txt ou .html
-python3 .claude/skills/nouveau-dossier/scripts/grammalecte-check.py <equipe>/<dossier>/index.html
+npm run grammalecte:check -- <equipe>/<dossier>/index.html
 #    → a_traiter/grammalecte/<dossier>-index/rapport.md + alertes.json (non versionnés)
 
 # 2. trier : agent `tri-grammalecte` (Agent, subagent_type "tri-grammalecte"), en lui
@@ -488,8 +561,8 @@ python3 .claude/skills/nouveau-dossier/scripts/grammalecte-check.py <equipe>/<do
 #    .claude/agents/tri-grammalecte.md en tête de prompt.)
 
 # 3. appliquer, puis re-vérifier le verbatim
-python3 .claude/skills/nouveau-dossier/scripts/grammalecte-apply.py <equipe>/<dossier>/index.html
-python3 .claude/skills/nouveau-dossier/scripts/check-coverage.py <equipe>/<dossier>/index.html <transcripts…>
+npm run grammalecte:apply -- <equipe>/<dossier>/index.html
+npm run coverage -- <equipe>/<dossier>/index.html <transcripts…>
 ```
 
 Règles :
@@ -603,7 +676,7 @@ disque**, à côté du transcript (dossier `a_traiter/`, non publié, ignoré pa
 `coquilles.md`, `grammalecte.md`, `images_a_generer.md`), les avatars de l'équipe, `index.html` (carte + compteurs + nav de pied), `rss.xml`,
 `config/legacy-public-manifest.json`, `sources/` (audit, refs, `README.md`,
 `sources.html`), et les `?v=` des pages qui référencent une ressource **modifiée**.
-Elle ne touche **pas** : les autres dossiers, `AGENT.md`, les scripts du site, la
+Elle ne touche **pas** : les autres dossiers, `AGENTS.md`, les scripts du site, la
 config de déploiement. Ce qu'on remarque en passant (bug voisin, page à corriger,
 dette) se **signale dans le récapitulatif**, il ne se corrige pas dans la foulée —
 **une exception, volontaire** : si `prepare-legacy.ts` échoue sur un *autre* dossier,
@@ -657,8 +730,13 @@ session. Le construire depuis le journal :
    fiches corrigées à la relecture, chemin de `symboles.md`), dossier sans transcription (`check-coverage.py` non appliqué, le dire).
 5. **Vérification factuelle** : compte des verdicts, corrections ❌ appliquées,
    encadrés anti-intox ajoutés.
-6. **Reste à faire / hors périmètre** : images non générées, dette repérée ailleurs,
-   publication (non faite sans demande).
+6. **À vérifier par l'utilisateur** :
+   - `npm run serve` et les URL exactes de la page, de l'accueil et de `sources.html` ;
+   - `npm run precheck` (voir « Vérification par l'utilisateur »).
+7. **Reste à faire / hors périmètre** :
+   - images non générées ;
+   - dette repérée ailleurs ;
+   - publication par PR, non faite sans demande, avec la commande prête.
 
 Prose littérale : dire ce qui a été fait, pas le mettre en scène.
 
@@ -671,10 +749,13 @@ Prose littérale : dire ce qui a été fait, pas le mettre en scène.
 - Miroir secondaire : `https://thesamlepirate.github.io/empire-contre-intox/`.
 - Sceau ECI **unique** : `ymir-lalie/assets/logo-eci.jpg` (référencer au bon chemin
   relatif).
-- Outils requis (skill) : `codex` (génération des images, `codex exec`), `python3`
-  (Grammalecte est fourni dans `tools/`, sans dépendance),
-  `node`, `pngquant`, `oxipng` (les deux derniers : `brew install pngquant oxipng`),
-  `gh`, et le **navigateur intégré** de Claude Code pour la vérif (config
-  `.claude/launch.json`, serveur `site-statique`).
+- Outils requis (skill) : Git (et **Git Bash** sous Windows), `node` ≥ 22.12, Python ≥ 3.10
+  lancé **par `npm run …`** (`scripts/py.mjs` trouve `python3`, `python` ou `py -3` ; Grammalecte
+  est fourni dans `tools/`, sans dépendance), `gh`, `pngquant` et `oxipng` (optimisation des PNG),
+  et le **navigateur intégré** de Claude Code pour la vérif (config `.claude/launch.json`, serveur
+  `site-statique` = `npm run serve`). **Facultatif** : `codex` pour générer les images (sinon,
+  image provisoire + label `images-a-generer`, voir l'étape 8). **Pas de Docker** : la CI construit
+  les images de production. Diagnostic du poste : `npm run doctor`. Installation :
+  `docs/INSTALL-WINDOWS.md`, `docs/INSTALL-MAC-LINUX.md`.
 - Ne jamais committer `.DS_Store`, fichiers verrou office (`.~lock.*#`), ni les
   répertoires de travail non suivis.

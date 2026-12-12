@@ -224,7 +224,7 @@ page (la pagination du PDF coïncide avec la pagination imprimée de l'article).
 
 **Droits — point de conformité.** Le PDF est une **œuvre tierce** (Bell Telephone
 Laboratories / Nokia Bell Labs) et **n'est pas couvert par la licence CC BY-NC-ND du
-dossier**. Conformément à `AGENT.md` (§ Licence de contenu, dernier point), la mention
+dossier**. Conformément à `AGENTS.md` (§ Licence de contenu, dernier point), la mention
 figure **à deux endroits** : dans la carte « Lire la source » de l'acte V et dans le
 cartouche `.eci-license` du pied de page. Les extraits sont de **courtes citations**
 traduites, chacune accompagnée de sa référence de page.

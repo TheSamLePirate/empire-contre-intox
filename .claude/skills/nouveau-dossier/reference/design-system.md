@@ -1,7 +1,7 @@
 # Système de design — Codex scientifique impérial (Voie A)
 
 Référence opérationnelle pour les pages de dossier. Le système complet est décrit
-dans `AGENT.md` (« Style visuel ») ; ce fichier rassemble les éléments qu'on
+dans `AGENTS.md` (« Style visuel ») ; ce fichier rassemble les éléments qu'on
 **copie/colle** et les pièges qu'on a appris à éviter.
 
 > **Méthode la plus rapide et la plus fiable :** copier le `<style>` complet et la
@@ -326,7 +326,7 @@ Règles :
 ### e) Vérifier (obligatoire) — 0 erreur de rendu
 ```bash
 # équilibrage accolades + \left/\right (rapide)
-python3 - <<'PY'
+npm run -s py -- - <<'PY'
 import re,html
 s=open("<equipe>/<dossier>/index.html",encoding="utf-8").read()
 for t in re.findall(r'data-tex="([^"]*)"',s):

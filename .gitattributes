@@ -1,0 +1,31 @@
+# Fins de ligne : LF dans le dépôt ET dans les copies de travail, sur tous les systèmes.
+# Sous Windows, Git convertit par défaut en CRLF à l'extraction : un script .sh en CRLF
+# ne s'exécute plus dans Git Bash (« $'\r': command not found »), et les contrôles de
+# couverture mot pour mot verraient des différences fantômes.
+* text=auto eol=lf
+
+# Scripts shell : LF obligatoire.
+*.sh text eol=lf
+
+# Fins de ligne mixtes d'origine, conservées telles quelles.
+sources/sources_audit_scientifique_chronos.csv -text
+
+# Binaires explicites (Git les détecte, mais autant le dire).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.mp3 binary
+*.m4a binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.odt binary
+*.docx binary
+*.pptx binary
+*.sqlite binary

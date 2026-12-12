@@ -2,7 +2,8 @@ name: Verify — pull request
 
 # Every pull request towards main, before Samlepirate approves it
 # (docs/PLAN-COLLABORATION-AAA.md, lot C5). No write token: branch code never publishes.
-#   - site: dependencies, tests, cache fingerprints, public manifest, Astro build;
+#   - site: `npm run precheck`, the same command contributors run locally;
+#   - windows: doctor + quick precheck + verify-dossier under Windows / Git Bash;
 #   - images: the four production images are BUILT (never pushed), so a merge cannot
 #     break the release.
 # Not yet required: `npm run check` (astro check reports 102 pre-existing TypeScript errors
@@ -36,16 +37,38 @@ jobs:
         with:
           python-version: "3.13"
       - run: npm ci
-      # (3 heavy numeric tests — Maxwell billiard, mirage optics and worker — take ~5 s on a
-      #  fast Mac and exceed vitest's 5 s default on a loaded machine or a CI runner)
-      - name: Tests (vitest)
-        run: npx vitest run --testTimeout=60000
-      - name: Cache fingerprints are up to date
-        run: python3 scripts/stamp-assets.py --check
-      - name: RSS feed is well formed
-        run: python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('rss.xml')"
-      - name: Astro build (public manifest, legacy pages, dist validation)
-        run: npm run build
+      # Same command contributors run before opening a PR (scripts/precheck.mjs):
+      # Codex skill copy, cache fingerprints, placeholder images, RSS, vitest, Astro build.
+      - name: npm run precheck
+        run: npm run precheck
+
+  # A contributor on Windows (Git Bash) must get the same answers: Python launcher,
+  # UTF-8 output, CRLF-free checkout, npm/npx through the shell.
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - name: npm run doctor
+        run: npm run doctor
+      - name: npm run precheck -- --rapide
+        run: npm run precheck -- --rapide
+      - name: verify-dossier on a published dossier (Python + UTF-8 on Windows)
+        run: npm run verify -- provoxys/son/index.html --no-verbatim --no-build --no-katex
 
   images:
     runs-on: ubuntu-latest
