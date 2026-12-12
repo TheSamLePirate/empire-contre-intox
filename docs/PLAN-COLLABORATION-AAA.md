@@ -385,7 +385,20 @@ posés par l'API.
 
   Un dépôt personnel ne peut pas mettre l'application GitHub Actions en exception. La release
   pousse donc avec une clé de déploiement dédiée : clé publique « release.yml — écriture de la
-  branche deploy », clé privée dans le secret `DEPLOY_BRANCH_KEY`, aucune copie locale. **Reste à Samlepirate :**
+  branche deploy », clé privée dans le secret `DEPLOY_BRANCH_KEY`, aucune copie locale.
+
+**Vérifié le 12/12/2026**, hors production, sur une branche témoin protégée par une copie de ces règles
+(mise à jour interdite, PR obligatoire, seule exception : les clés de déploiement). Un workflow y a
+poussé deux fois :
+
+- avec le **jeton GitHub Actions**, un acteur *Write* sans exception, donc le cas d'un contributeur :
+  **refusé** (`GH013` : « Cannot update this protected ref », « Changes must be made through a pull
+  request ») ;
+- avec **`DEPLOY_BRANCH_KEY`** : **accepté** (« Bypassed rule violations »), commit présent sur la
+  branche.
+
+Ruleset et branches de test supprimés ensuite. Reste à voir en vrai : la première release après
+fusion (push de `deploy` par la clé), et un contributeur invité. **Reste à Samlepirate :**
 inviter les contributeurs en **Write**, sur le dépôt public et sur `empire-contre-intox-sources`.
 
 ### C8 — Guide d'installation et de contribution
