@@ -729,14 +729,20 @@ En plus de GitHub Pages, le site peut être servi comme site statique Docker/Ngi
   - `counter/` — mini-service Bun + SQLite pour le compteur public de visites par page ;
   - `assets/visit-counter.js` — script front qui incrémente et affiche le compteur de la page courante.
 
-**Déploiement par la CI (cible, plan `docs/PLAN-COLLABORATION-AAA.md`).** Chaque merge sur `main`
+**Déploiement par la CI (en service depuis le 12/12/2026, plan `docs/PLAN-COLLABORATION-AAA.md`).** Chaque merge sur `main`
 lance `.github/workflows/release.yml` : les quatre images (site, calendar, lives, counter) sont
 construites et publiées sur GHCR (`ghcr.io/thesamlepirate/empire-contre-intox:<service>-<sha7>-<run>.<attempt>`),
 puis `compose.yml` est réécrit sur la branche **`deploy`** (gabarit `deploy/compose.yml`) — Portainer
 surveille cette branche et recrée la stack. Le miroir Pages part du même commit. Aucun contributeur
 n'a besoin de Docker. Les PR passent par `.github/workflows/verify.yml` (tests, build, images sans push).
-**Tant que la stack n'est pas basculée sur Git (lot C6)**, la production se déploie encore avec le
-script ci-dessous ; ensuite, il ne sert plus qu'au dépannage.
+La stack Portainer est une **stack Git** (dépôt public, `refs/heads/deploy`, `compose.yml`,
+vérification toutes les 2 min) ; ses secrets sont des variables de la stack. La version servie
+se lit sur **`https://empire-contre-intox.com/version.json`** (`version` = tag des images,
+`<sha7>-<run>.<attempt>`), et le job `smoke` de la release attend qu'elle change.
+Jamais de `${VAR:?…}` dans un compose déployé : Portainer 2.9 lance `docker-compose down` sans
+les variables de la stack, qui devient alors impossible à arrêter ou supprimer.
+Le script ci-dessous ne sert plus qu'au **dépannage** (CI en panne) : il refuse de déployer sans
+`--force-legacy`, parce qu'il remplacerait la stack Git par une stack construite sur ce poste.
 
 Commande recommandée depuis la racine du dépôt :
 

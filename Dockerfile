@@ -38,10 +38,19 @@ COPY --from=build /app/empire-calendrier/admin/index.html \
      /app/empire-calendrier/admin/upcoming-admin.js \
      /usr/share/nginx/html/empire-calendrier/admin/
 
-# Version served to the deployment smoke check (.github/workflows/release.yml):
-# the CI passes the commit it built; a local build says "local".
+# /version.json — the version production serves (.github/workflows/release.yml passes it):
+#   version  = the images' tag suffix, <sha7>-<run>.<attempt> (a re-run rebuilds the same commit
+#              under a new version), the same one the `deploy` branch names;
+#   sha, run, built, url = the commit, the CI run, the build date and the run's page.
+# A local build says "local".
+ARG BUILD_VERSION=local
 ARG BUILD_SHA=local
-RUN printf '{"sha":"%s"}\n' "$BUILD_SHA" > /usr/share/nginx/html/version.json
+ARG BUILD_RUN=local
+ARG BUILD_DATE=local
+ARG BUILD_URL=
+RUN printf '{"version":"%s","sha":"%s","run":"%s","built":"%s","url":"%s"}\n' \
+      "$BUILD_VERSION" "$BUILD_SHA" "$BUILD_RUN" "$BUILD_DATE" "$BUILD_URL" \
+      > /usr/share/nginx/html/version.json
 
 EXPOSE 80
 
